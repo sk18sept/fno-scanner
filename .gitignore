@@ -1,0 +1,4 @@
+cache/
+scans/
+__pycache__/
+*.pyc
