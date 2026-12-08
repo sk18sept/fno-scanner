@@ -9,8 +9,10 @@ strongest bullish and bearish setups. It combines:
     the call OI wall above price and the put OI wall below it
     (all from NSE's free daily F&O bhavcopy)
 
-Output: a short pick list with trigger, stop, target, reward-to-risk and rupee
-risk per lot, plus a CSV of every stock's scores, in the scans folder.
+Output: option-selling ideas (Nifty weekly and stock monthly OTM strikes at the OI
+walls, with sell price, premium stop, spot stop and target), a short pick list of
+spot setups with trigger, stop, target, reward-to-risk and rupee risk per lot, plus
+CSVs of every stock's scores, in the scans folder.
 
 These are mechanical screens, not advice. Check each pick before trading.
 
@@ -21,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import math
 import os
 import sys
 import time
@@ -40,14 +43,29 @@ ATR_TARGET = 3.0         # target distance in ATRs from the trigger
 MIN_RR = 1.5             # picks below this reward-to-risk are marked
 LIQUIDITY_DROP_PCT = 15  # skip this % of stocks with the thinnest futures turnover
 PRICE_HISTORY_DAYS = 420
+MAX_STALE_PCT = 10       # fail the run if more than this % of stocks have no price for the scan day
+
+# Option selling
+RISK_FREE = 0.065            # for Black-Scholes IV and delta
+OPT_TOP_N = 6                # most stock option sells shown per side (puts, calls)
+OPT_MIN_SCORE = 6            # out of 10
+OPT_DELTA = (0.08, 0.30)     # sell strikes whose |delta| is in this range
+OPT_MIN_ATR_OTM = 1.0        # strike at least this many ATRs away from spot
+OPT_TARGET_KEEP = 0.5        # target: buy back once half the premium has decayed
+OPT_SL_MULT = (1.5, 3.0)     # premium stop kept between these multiples of the sell price
+OPT_STOCK = {"min_dte": 7, "min_contracts": 100, "min_oi_lots": 100, "min_prem_lot": 3000}
+OPT_INDEX = {"min_dte": 3, "min_contracts": 5000, "min_oi_lots": 5000, "min_prem_lot": 1500}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 FO_DIR = os.path.join(CACHE, "fo")
+CM_DIR = os.path.join(CACHE, "cm")
 OUT_DIR = os.path.join(HERE, "scans")
 PRICE_CACHE = os.path.join(CACHE, "prices.pkl")
 
 FO_URL = "https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_{d}_F_0000.csv.zip"
+CM_URL = "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{d}_F_0000.csv.zip"
+IDX_URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{d}.csv"
 BAN_URL = "https://nsearchives.nseindia.com/content/fo/fo_secban.csv"
 NIFTY = "^NSEI"
 UA = {
@@ -119,13 +137,16 @@ def fo_file(session, d: date, statuses: list):
 def prune_cache(keep_days: int = 45) -> None:
     """Delete cached bhavcopies older than keep_days to save disk space."""
     cutoff = time.time() - keep_days * 86400
-    for name in os.listdir(FO_DIR):
-        p = os.path.join(FO_DIR, name)
-        try:
-            if name.startswith("fo_") and os.path.getmtime(p) < cutoff:
-                os.remove(p)
-        except OSError:
-            pass
+    for folder in (FO_DIR, CM_DIR):
+        if not os.path.isdir(folder):
+            continue
+        for name in os.listdir(folder):
+            p = os.path.join(folder, name)
+            try:
+                if name.startswith(("fo_", "cm_", "idx_")) and os.path.getmtime(p) < cutoff:
+                    os.remove(p)
+            except OSError:
+                pass
 
 
 def recent_fo_files(session, end: date, n: int):
@@ -159,9 +180,89 @@ def ban_list(session) -> set:
     return names
 
 
+def _cached_get(session, url: str, path: str, magic: bytes):
+    """Download once and keep it; magic is how a good file starts (not an error page)."""
+    if os.path.exists(path) and os.path.getsize(path) > 1000:
+        with open(path, "rb") as f:
+            return f.read()
+    status, data = http_get(session, url)
+    if not data or not data.startswith(magic):
+        log.info("Could not fetch %s (HTTP %s)", url, status)
+        return None
+    with open(path, "wb") as f:
+        f.write(data)
+    return data
+
+
+def nse_day_bars(session, d: date) -> pd.DataFrame:
+    """One day's OHLCV from NSE: every equity from the cash bhavcopy, plus Nifty 50
+    from the index close file. Used where Yahoo has no bar for that day."""
+    import io
+
+    os.makedirs(CM_DIR, exist_ok=True)
+    cols = ["Ticker", "Open", "High", "Low", "Close", "Volume"]
+    parts = []
+    data = _cached_get(session, CM_URL.format(d=f"{d:%Y%m%d}"), os.path.join(CM_DIR, f"cm_{d:%Y%m%d}.csv.zip"), b"PK")
+    if data:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            name = [n for n in z.namelist() if n.lower().endswith(".csv")][0]
+            cm = pd.read_csv(z.open(name), low_memory=False)
+        cm.columns = [str(c).strip() for c in cm.columns]
+        cm = cm[cm["SctySrs"].astype(str).str.strip().isin(["EQ", "BE"])]
+        cm = cm.drop_duplicates("TckrSymb")
+        parts.append(pd.DataFrame({
+            "Ticker": cm["TckrSymb"].astype(str).str.strip().map(yahoo_symbol),
+            "Open": pd.to_numeric(cm["OpnPric"], errors="coerce"),
+            "High": pd.to_numeric(cm["HghPric"], errors="coerce"),
+            "Low": pd.to_numeric(cm["LwPric"], errors="coerce"),
+            "Close": pd.to_numeric(cm["ClsPric"], errors="coerce"),
+            "Volume": pd.to_numeric(cm["TtlTradgVol"], errors="coerce"),
+        }))
+    data = _cached_get(session, IDX_URL.format(d=f"{d:%d%m%Y}"), os.path.join(CM_DIR, f"idx_{d:%Y%m%d}.csv"), b"Index Name")
+    if data:
+        ix = pd.read_csv(io.BytesIO(data))
+        ix.columns = [str(c).strip() for c in ix.columns]
+        n50 = ix[ix["Index Name"].astype(str).str.strip().str.lower() == "nifty 50"]
+        if len(n50):
+            n = n50.iloc[0]
+            parts.append(pd.DataFrame([{
+                "Ticker": NIFTY, "Open": float(n["Open Index Value"]), "High": float(n["High Index Value"]),
+                "Low": float(n["Low Index Value"]), "Close": float(n["Closing Index Value"]),
+                "Volume": float(pd.to_numeric(n.get("Volume"), errors="coerce")),
+            }]))
+    if not parts:
+        return pd.DataFrame(columns=cols)
+    out = pd.concat(parts, ignore_index=True).dropna(subset=["Close"])
+    return out[out["Close"] > 0]
+
+
+def fill_missing_bars(session, prices: pd.DataFrame, tickers: list, days: list) -> tuple:
+    """Yahoo often posts NSE's daily bar late or leaves it blank. For each recent trading
+    day, add the bar from NSE's own files for every ticker that lacks it."""
+    filled = []
+    for d in sorted(days):
+        ts = pd.Timestamp(d)
+        have = set(prices.loc[prices["Date"] == ts, "Ticker"])
+        known = set(prices.loc[prices["Date"] < ts, "Ticker"])
+        need = [t for t in tickers if t not in have and t in known]
+        if not need:
+            continue
+        bars = nse_day_bars(session, d)
+        bars = bars[bars["Ticker"].isin(need)]
+        if not len(bars):
+            log.warning("NSE files for %s have none of the %d missing bars", d, len(need))
+            continue
+        bars = _typed(bars.assign(Date=ts)[["Date", "Ticker", "Open", "High", "Low", "Close", "Volume"]])
+        prices = pd.concat([prices, bars], ignore_index=True)
+        filled.append((d, len(bars)))
+        log.info("Filled %d missing %s bars from NSE files: %s", len(bars), d, " ".join(bars["Ticker"]))
+    prices = prices.sort_values(["Ticker", "Date"]).reset_index(drop=True)
+    return prices, filled
+
+
 # ----------------------------------------------------------------- bhavcopy
 NUMERIC = ["StrkPric", "ClsPric", "PrvsClsgPric", "UndrlygPric", "OpnIntrst",
-           "ChngInOpnIntrst", "TtlTrfVal", "NewBrdLotQty"]
+           "ChngInOpnIntrst", "TtlTradgVol", "TtlTrfVal", "NewBrdLotQty"]
 
 
 def read_fo(path: str) -> pd.DataFrame:
@@ -266,6 +367,26 @@ def _yf_session():
         return None
 
 
+def _as_dates(x):
+    """One date type everywhere (pandas mixes datetime64[s], [ns] and object), so
+    merges between the cache and fresh downloads never clash."""
+    return pd.to_datetime(x).astype("datetime64[ns]")
+
+
+def _typed(df: pd.DataFrame) -> pd.DataFrame:
+    """Fixed column types, so concat with an empty frame never turns prices into objects."""
+    df = df.copy()
+    df["Date"] = _as_dates(df["Date"])
+    df["Ticker"] = df["Ticker"].astype(str)
+    for c in ("Open", "High", "Low", "Close", "Volume"):
+        df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
+    return df
+
+
+def _empty_prices() -> pd.DataFrame:
+    return _typed(pd.DataFrame(columns=["Date", "Ticker", "Open", "High", "Low", "Close", "Volume"]))
+
+
 def _yf_download(tickers: list, start: date) -> pd.DataFrame:
     import yfinance as yf
 
@@ -296,7 +417,7 @@ def _yf_download(tickers: list, start: date) -> pd.DataFrame:
             if getattr(idx, "tz", None) is not None:
                 idx = idx.tz_localize(None)
             part = pd.DataFrame({
-                "Date": idx.normalize(), "Ticker": t,
+                "Date": _as_dates(idx.normalize()), "Ticker": t,
                 "Open": sub["Open"].to_numpy(), "High": sub["High"].to_numpy(),
                 "Low": sub["Low"].to_numpy(), "Close": sub["Close"].to_numpy(),
                 "Volume": sub["Volume"].to_numpy() if "Volume" in sub else np.nan,
@@ -304,16 +425,21 @@ def _yf_download(tickers: list, start: date) -> pd.DataFrame:
             frames.append(part)
         time.sleep(1)
     if not frames:
-        return pd.DataFrame(columns=["Date", "Ticker", "Open", "High", "Low", "Close", "Volume"])
-    return pd.concat(frames, ignore_index=True)
+        return _empty_prices()
+    return _typed(pd.concat(frames, ignore_index=True))
 
 
 def load_prices(tickers: list) -> pd.DataFrame:
     """Daily prices with a local cache, so each run only fetches the last few days."""
     os.makedirs(CACHE, exist_ok=True)
     today = date.today()
-    cols = ["Date", "Ticker", "Open", "High", "Low", "Close", "Volume"]
-    cache = pd.read_pickle(PRICE_CACHE) if os.path.exists(PRICE_CACHE) else pd.DataFrame(columns=cols)
+    cache = _empty_prices()
+    if os.path.exists(PRICE_CACHE):
+        try:
+            cache = _typed(pd.read_pickle(PRICE_CACHE))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Price cache unreadable (%s); fetching full history", e)
+            cache = _empty_prices()
     last = cache.groupby("Ticker")["Date"].max() if len(cache) else pd.Series(dtype="datetime64[ns]")
     recent = [t for t in tickers if t in last.index and (pd.Timestamp(today) - last[t]).days <= 20]
     full = [t for t in tickers if t not in recent]
@@ -324,7 +450,7 @@ def load_prices(tickers: list) -> pd.DataFrame:
     if full:
         log.info("Fetching a full price history for %d tickers", len(full))
         parts.append(_yf_download(full, today - timedelta(days=PRICE_HISTORY_DAYS)))
-    new = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=cols)
+    new = _typed(pd.concat(parts, ignore_index=True)) if parts else _empty_prices()
 
     # A split or bonus changes Yahoo's adjusted history: refetch those tickers in full.
     if len(cache) and len(new):
@@ -342,7 +468,7 @@ def load_prices(tickers: list) -> pd.DataFrame:
         key_old = pd.MultiIndex.from_frame(cache[["Ticker", "Date"]]) if len(cache) else None
         if key_old is not None:
             cache = cache[~key_old.isin(key_new)]
-        cache = pd.concat([cache, new], ignore_index=True)
+        cache = _typed(pd.concat([cache, new], ignore_index=True))
     cutoff = pd.Timestamp(today - timedelta(days=PRICE_HISTORY_DAYS + 30))
     cache = cache[cache["Date"] >= cutoff].sort_values(["Ticker", "Date"]).reset_index(drop=True)
     cache.to_pickle(PRICE_CACHE)
@@ -368,9 +494,11 @@ def technicals(px: pd.DataFrame) -> dict | None:
     hi20 = h.shift(1).rolling(20).max()
     lo20 = lo.shift(1).rolling(20).min()
     vol20 = v.shift(1).rolling(20).mean()
+    hv20 = float(np.log(c / c.shift(1)).iloc[-20:].std() * np.sqrt(252))
     i = -1
     return {
         "price_date": px["Date"].iloc[i].date(),
+        "hv20": hv20,
         "close": float(c.iloc[i]), "high": float(h.iloc[i]), "low": float(lo.iloc[i]),
         "ema20": float(ema20.iloc[i]), "ema50": float(ema50.iloc[i]), "ema200": float(ema200.iloc[i]),
         "rsi": float(rsi.iloc[i]), "atr": float(atr.iloc[i]),
@@ -461,6 +589,142 @@ def trade_plan(r: dict, side: str) -> dict:
             "risk_per_lot": risk * lot if np.isfinite(lot) else np.nan}
 
 
+# ----------------------------------------------------------------- option selling
+_erf = np.vectorize(math.erf, otypes=[float])
+
+
+def _ncdf(x):
+    return 0.5 * (1.0 + _erf(np.asarray(x, dtype=float) / math.sqrt(2.0)))
+
+
+def _d1d2(S, K, T, vol):
+    T = np.maximum(np.asarray(T, dtype=float), 1e-6)
+    vol = np.maximum(np.asarray(vol, dtype=float), 1e-4)
+    sq = vol * np.sqrt(T)
+    d1 = (np.log(np.asarray(S, dtype=float) / np.asarray(K, dtype=float)) + (RISK_FREE + 0.5 * vol ** 2) * T) / sq
+    return d1, d1 - sq, T
+
+
+def bs_price(S, K, T, vol, put: bool):
+    d1, d2, T = _d1d2(S, K, T, vol)
+    disc = np.asarray(K, dtype=float) * np.exp(-RISK_FREE * T)
+    if put:
+        return disc * _ncdf(-d2) - np.asarray(S, dtype=float) * _ncdf(-d1)
+    return np.asarray(S, dtype=float) * _ncdf(d1) - disc * _ncdf(d2)
+
+
+def implied_vol(price, S, K, T, put: bool):
+    price = np.asarray(price, dtype=float)
+    lo, hi = np.full(price.shape, 0.01), np.full(price.shape, 3.0)
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        over = bs_price(S, K, T, mid, put) > price
+        hi, lo = np.where(over, mid, hi), np.where(over, lo, mid)
+    iv = (lo + hi) / 2
+    return np.where((iv < 0.02) | (iv > 2.9), np.nan, iv)
+
+
+def _tick(x: float) -> float:
+    return max(0.05, round(round(x / 0.05) * 0.05, 2))
+
+
+def expiry_with_min_dte(o: pd.DataFrame, today: date, min_dte: int):
+    for e in sorted(o["XpryDt"].dropna().unique()):
+        if (pd.Timestamp(e) - pd.Timestamp(today)).days >= min_dte:
+            return pd.Timestamp(e)
+    return None
+
+
+def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: dict,
+                      bias_pts: int, bias_txt: str, flow_pt: bool, flow_txt: str):
+    """Pick the best OTM strike to sell on one side of one underlying's chain.
+
+    Score out of 10: direction (0-2), strike at or beyond the OI wall (2), wall still
+    being added to (1), fresh writing at the strike (1), POP 80%+ (1), IV rich versus
+    20-day realised vol (1), 1.5+ ATR from spot (1), stock-level put/call writing (1).
+    """
+    exp = expiry_with_min_dte(o, today, lim["min_dte"])
+    if exp is None:
+        return None
+    typ = "PE" if put else "CE"
+    spot, atr, lot, hv = info["spot"], info["atr"], info["lot"], info.get("hv20", np.nan)
+    ch = o[(o["XpryDt"] == exp) & (o["OptnTp"] == typ)]
+    side = ch[ch["StrkPric"] < spot] if put else ch[ch["StrkPric"] > spot]
+    if side.empty or not (np.isfinite(atr) and atr > 0 and np.isfinite(lot) and lot > 0):
+        return None
+    by_k = side.groupby("StrkPric").agg(oi=("OpnIntrst", "sum"), doi=("ChngInOpnIntrst", "sum"))
+    wall = float(by_k["oi"].idxmax()) if by_k["oi"].max() > 0 else np.nan
+    wall_doi = float(by_k.loc[wall, "doi"]) if np.isfinite(wall) else 0.0
+
+    c = side[(side["TtlTradgVol"] >= lim["min_contracts"]) & (side["OpnIntrst"] / lot >= lim["min_oi_lots"])
+             & (side["ClsPric"] > 0)].copy()
+    if c.empty:
+        return None
+    T = (exp - pd.Timestamp(today)).days / 365.0
+    K, P = c["StrkPric"].to_numpy(float), c["ClsPric"].to_numpy(float)
+    iv = implied_vol(P, spot, K, T, put)
+    d1, d2, _ = _d1d2(spot, K, T, np.nan_to_num(iv, nan=0.3))
+    c["iv"] = iv
+    c["delta"] = np.abs(_ncdf(d1) - 1.0) if put else _ncdf(d1)
+    c["pop"] = _ncdf(d2) if put else _ncdf(-d2)
+    c["dist_atr"] = np.abs(spot - K) / atr
+    c["prem_lot"] = P * lot
+    c = c[c["iv"].notna() & c["delta"].between(*OPT_DELTA) & (c["dist_atr"] >= OPT_MIN_ATR_OTM)
+          & (c["prem_lot"] >= lim["min_prem_lot"])]
+    if c.empty:
+        return None
+
+    def score_row(r):
+        s, why = bias_pts, [bias_txt] if bias_txt else []
+        beyond = np.isfinite(wall) and (r["StrkPric"] <= wall if put else r["StrkPric"] >= wall)
+        if beyond:
+            s += 2
+            why.append(f"{'below put' if put else 'above call'} wall {wall:g}")
+            if wall_doi > 0:
+                s += 1; why.append("wall still growing")
+        if r["ChngInOpnIntrst"] > 0:
+            s += 1; why.append("fresh writing at strike")
+        if r["pop"] >= 0.80:
+            s += 1
+        if np.isfinite(hv) and hv > 0 and r["iv"] >= 1.2 * hv:
+            s += 1; why.append(f"IV {r['iv']:.0%} vs HV {hv:.0%}")
+        if r["dist_atr"] >= 1.5:
+            s += 1
+        why.append(f"{r['dist_atr']:.1f} ATR OTM")
+        if flow_pt:
+            s += 1; why.append(flow_txt)
+        return s, ", ".join(why)
+
+    scored = c.apply(score_row, axis=1, result_type="expand")
+    c["score"], c["why"] = scored[0].astype(int), scored[1]
+    r = c.sort_values(["score", "prem_lot"], ascending=False).iloc[0]
+
+    k, p, v = float(r["StrkPric"]), _tick(float(r["ClsPric"])), float(r["iv"])
+    # Exit if spot moves 1.5 ATR against the position (never past the strike).
+    spot_sl = max(spot - ATR_STOP * atr, k) if put else min(spot + ATR_STOP * atr, k)
+    t1 = max(T - 1 / 365.0, 1 / 365.0)
+    adverse = float(bs_price(spot_sl, k, t1, v * (1.1 if put else 1.0), put))  # puts get an IV bump in a fall
+    sl = _tick(min(max(adverse, OPT_SL_MULT[0] * p), OPT_SL_MULT[1] * p))
+    tgt = _tick(p * OPT_TARGET_KEEP)
+    return {"symbol": info["symbol"], "type": typ, "strike": k, "expiry": exp.date(), "dte": int(T * 365),
+            "spot": spot, "sell": p, "sl": sl, "tgt": tgt, "spot_sl": spot_sl, "pop": float(r["pop"]),
+            "delta": float(r["delta"]), "iv": v, "hv20": hv, "lot": lot, "prem_lot": p * lot,
+            "risk_lot": (sl - p) * lot, "score": int(r["score"]), "oi_strike": float(r["OpnIntrst"]),
+            "contracts": float(r["TtlTradgVol"]), "why": r["why"]}
+
+
+def option_lines(rows: list) -> list:
+    out = [f"  {'Symbol':<11}{'Sc':>3}  {'Option':<15}{'Spot':>9}{'Sell':>8}{'SL':>8}{'Tgt':>8}"
+           f"{'Spot SL':>9}{'POP':>5}{'IV':>5}{'Prem/lot':>10}{'Risk/lot':>10}"]
+    for o in rows:
+        opt = f"{o['strike']:g} {o['type']} {o['expiry']:%d%b}"
+        out.append(f"  {o['symbol']:<11}{o['score']:>3}  {opt:<15}{o['spot']:>9.1f}{o['sell']:>8.2f}{o['sl']:>8.2f}"
+                   f"{o['tgt']:>8.2f}{o['spot_sl']:>9.1f}{o['pop']:>5.0%}{o['iv']:>5.0%}"
+                   f"{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}")
+        out.append(f"  {'':<16}{o['why']}")
+    return out
+
+
 # ----------------------------------------------------------------- main scan
 def scan(as_of: date | None) -> str:
     session = http_session()
@@ -494,10 +758,16 @@ def scan(as_of: date | None) -> str:
     tickers = [yahoo_symbol(s) for s in symbols] + [NIFTY]
     prices = load_prices(tickers)
     prices = prices[prices["Date"] <= pd.Timestamp(scan_day)]
+    prices, filled = fill_missing_bars(session, prices, tickers, [d for d, _ in files])
     by_t = {t: g for t, g in prices.groupby("Ticker")}
 
     nifty = technicals(by_t[NIFTY]) if NIFTY in by_t else None
-    nifty_ret20 = nifty["ret20"] if nifty else 0.0
+    if nifty is None or nifty["price_date"] < scan_day:
+        raise RuntimeError(f"No Nifty price for {scan_day} from Yahoo or NSE's index file; "
+                           "not printing picks built on stale prices.")
+    nifty_ret20 = nifty["ret20"]
+    trend = ("uptrend" if nifty["close"] > nifty["ema20"] > nifty["ema50"]
+             else "downtrend" if nifty["close"] < nifty["ema20"] < nifty["ema50"] else "mixed")
 
     sto = fo[fo["FinInstrmTp"] == "STO"]
     sto_by = {s: g for s, g in sto.groupby("TckrSymb")}
@@ -505,7 +775,7 @@ def scan(as_of: date | None) -> str:
     sto_prev_by = {s: g for s, g in sto_prev.groupby("TckrSymb")}
 
     liq_floor = fut["fut_turnover"].quantile(LIQUIDITY_DROP_PCT / 100)
-    rows, skipped = [], {"banned": [], "thin": [], "no prices": []}
+    rows, opt_rows, skipped = [], [], {"banned": [], "thin": [], "no prices": [], "stale prices": []}
     for sym in symbols:
         if sym in banned:
             skipped["banned"].append(sym); continue
@@ -515,6 +785,8 @@ def scan(as_of: date | None) -> str:
         t = technicals(by_t[yahoo_symbol(sym)]) if yahoo_symbol(sym) in by_t else None
         if t is None:
             skipped["no prices"].append(sym); continue
+        if t["price_date"] < scan_day:
+            skipped["stale prices"].append(sym); continue
         spot = float(f["spot"])
         r = dict(t)
         r.update({
@@ -545,13 +817,51 @@ def scan(as_of: date | None) -> str:
                     chain["pcr_chg"] = chain["pcr"] - prev_pcr if np.isfinite(prev_pcr) else np.nan
         r.update(chain)
         bs, btags, ss, stags = score(r)
+        if sym in sto_by:
+            for put in (True, False):
+                main_s, other_s = (bs, ss) if put else (ss, bs)
+                if main_s < 5 or other_s > 3:
+                    continue
+                flow = "put writing" if put else "call writing"
+                o = best_short_option(sto_by[sym], r, put, scan_day, OPT_STOCK, 2 if main_s >= 7 else 1,
+                                      f"{'bull' if put else 'bear'} {main_s}/10",
+                                      flow in (btags if put else stags), flow)
+                if o:
+                    opt_rows.append(o)
         r.update({"bull_score": bs, "bull_why": ", ".join(btags),
                   "bear_score": ss, "bear_why": ", ".join(stags)})
         rows.append(r)
 
+    stale = len(skipped["stale prices"])
+    if stale > MAX_STALE_PCT / 100 * len(symbols):
+        raise RuntimeError(f"{stale} stocks have no price for {scan_day} from Yahoo or NSE's cash bhavcopy; "
+                           "not printing picks built on stale prices.")
     if not rows:
         raise RuntimeError("No stock could be scored; see scanner.log.")
     allr = pd.DataFrame(rows)
+
+    # Option selling: Nifty weekly (both sides) plus the best stock puts and calls.
+    npcr = index_pcr(fo, scan_day)
+    idx_opts = []
+    ido = fo[(fo["FinInstrmTp"] == "IDO") & (fo["TckrSymb"] == "NIFTY")]
+    und = ido.loc[ido["UndrlygPric"] > 0, "UndrlygPric"]
+    if len(und):
+        info = {"symbol": "NIFTY", "spot": float(und.iloc[0]), "atr": nifty["atr"],
+                "lot": float(ido["NewBrdLotQty"].iloc[0]), "hv20": nifty["hv20"]}
+        for put in (True, False):
+            good, bad = ("uptrend", "downtrend") if put else ("downtrend", "uptrend")
+            bias = 2 if trend == good else 0 if trend == bad else 1
+            flow = np.isfinite(npcr) and (npcr >= 1.0 if put else npcr <= 0.8)
+            o = best_short_option(ido, info, put, scan_day, OPT_INDEX, bias, f"Nifty {trend}",
+                                  bool(flow), f"PCR {npcr:.2f}")
+            if o:
+                idx_opts.append(o)
+    stock_opts = {}
+    for typ in ("PE", "CE"):
+        cand = [o for o in opt_rows if o["type"] == typ and o["score"] >= OPT_MIN_SCORE]
+        cand.sort(key=lambda o: (o["score"], o["pop"] * o["prem_lot"]), reverse=True)
+        stock_opts[typ] = cand[:OPT_TOP_N]
+    opt_all = idx_opts + stock_opts["PE"] + stock_opts["CE"]
 
     picks, poor_rr = [], 0
     for side, col, why in (("LONG", "bull_score", "bull_why"), ("SHORT", "bear_score", "bear_why")):
@@ -579,20 +889,13 @@ def scan(as_of: date | None) -> str:
     allr.round(4).to_csv(os.path.join(OUT_DIR, f"all_scores_{tag}.csv"), index=False)
     if len(picks):
         picks.round(2).to_csv(os.path.join(OUT_DIR, f"picks_{tag}.csv"), index=False)
+    if opt_all:
+        pd.DataFrame(opt_all).round(4).to_csv(os.path.join(OUT_DIR, f"options_{tag}.csv"), index=False)
 
-    stale = int((allr["price_date"] < scan_day).sum())
     sides = set(picks["side"]) if len(picks) else set()
     lines = [f"NSE F&O scan for {scan_day:%d-%b-%Y}  ({len(allr)} stocks scored)"]
-    if nifty:
-        trend = ("uptrend" if nifty["close"] > nifty["ema20"] > nifty["ema50"]
-                 else "downtrend" if nifty["close"] < nifty["ema20"] < nifty["ema50"] else "mixed")
-        npcr = index_pcr(fo, scan_day)
-        pcr_txt = f", PCR {npcr:.2f}" if np.isfinite(npcr) else ""
-        lines.append(f"Nifty: {trend}, RSI {nifty['rsi']:.0f}{pcr_txt}")
-        if trend == "downtrend" and "LONG" in sides:
-            lines.append("Note: longs are against the Nifty trend today.")
-        if trend == "uptrend" and "SHORT" in sides:
-            lines.append("Note: shorts are against the Nifty trend today.")
+    pcr_txt = f", PCR {npcr:.2f}" if np.isfinite(npcr) else ""
+    lines.append(f"Nifty: {trend}, RSI {nifty['rsi']:.0f}{pcr_txt}")
     if expiry_in_window:
         lines.append(f"Expiry week: the {OI_DAYS}-day OI build-up signal is switched off today.")
     lines.append(f"Setups at {MIN_SCORE}+/10: {int((allr['bull_score'] >= MIN_SCORE).sum())} bullish, "
@@ -604,11 +907,31 @@ def scan(as_of: date | None) -> str:
     if as_of is not None:
         lines.append("Past-date scan: today's ban list was not applied.")
     if stale:
-        lines.append(f"Warning: Yahoo prices lag the bhavcopy for {stale} stocks; their technicals use the previous day.")
+        lines.append(f"Skipped {stale} stocks with no price for {scan_day:%d-%b}: " + ", ".join(skipped["stale prices"]))
 
+    lines.append("")
+    lines.append("OPTION SELLING (sell at or above Sell; buy back at Tgt; exit at SL or if spot crosses Spot SL)")
+    for title, grp in (("Nifty weekly", idx_opts), ("Stock puts, monthly", stock_opts["PE"]),
+                       ("Stock calls, monthly", stock_opts["CE"])):
+        lines.append(f" {title}:")
+        if grp:
+            lines.extend(option_lines(grp))
+        else:
+            lines.append("  none today")
+    lines.append(f"Sell = {scan_day:%d-%b} closing premium, so recheck at the open. SL is the premium if spot "
+                 f"moves {ATR_STOP} ATR against you; Tgt keeps {1 - OPT_TARGET_KEEP:.0%} of the premium. "
+                 "POP is the model chance of expiring worthless. Check margin before selling.")
+
+    lines.append("")
+    lines.append("SPOT SETUPS (stock/futures price levels)")
+    if trend == "downtrend" and "LONG" in sides:
+        lines.append("Note: longs are against the Nifty trend today.")
+    if trend == "uptrend" and "SHORT" in sides:
+        lines.append("Note: shorts are against the Nifty trend today.")
     for side in ("LONG", "SHORT"):
         sub = picks[picks["side"] == side] if len(picks) else picks
-        lines.append("")
+        if side == "SHORT":
+            lines.append("")
         lines.append("BULLISH (buy above trigger)" if side == "LONG" else "BEARISH (sell below trigger)")
         if not len(sub):
             lines.append("  none today")
@@ -620,7 +943,6 @@ def scan(as_of: date | None) -> str:
             lines.append(f"  {p['symbol']:<12}{p['score']:>5}{p['close']:>10.1f}{p['trigger']:>10.1f}"
                          f"{p['stop']:>10.1f}{p['target']:>10.1f}{p['rr']:>6.1f}{p['risk_per_lot']:>11,.0f}{flag}")
             lines.append(f"  {'':<12}{p['why']}")
-    lines.append("")
     lines.append(f"* reward-to-risk below {MIN_RR}. Stops are {ATR_STOP} ATR from the close; targets are "
                  f"{ATR_TARGET} ATR or the nearest OI wall.")
     lines.append("Mechanical screen, not advice. Check results dates, news and liquidity before trading.")
@@ -630,7 +952,10 @@ def scan(as_of: date | None) -> str:
         fh.write(text + "\n")
     LAST_RUN.update({"scan_day": str(scan_day), "picks_file": picks_file,
                      "bullish": picks[picks["side"] == "LONG"]["symbol"].tolist() if len(picks) else [],
-                     "bearish": picks[picks["side"] == "SHORT"]["symbol"].tolist() if len(picks) else []})
+                     "bearish": picks[picks["side"] == "SHORT"]["symbol"].tolist() if len(picks) else [],
+                     "option_sells": [f"{o['symbol']} {o['strike']:g} {o['type']} {o['expiry']:%d%b} @{o['sell']:.2f}"
+                                      f" SL{o['sl']:.2f} Tgt{o['tgt']:.2f}" for o in opt_all],
+                     "prices_filled_from_nse": sum(n for _, n in filled)})
     for k, v in skipped.items():
         if v:
             log.info("Skipped (%s): %s", k, ", ".join(v))
