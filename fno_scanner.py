@@ -713,6 +713,20 @@ def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: 
             "contracts": float(r["TtlTradgVol"]), "why": r["why"]}
 
 
+_KITE_MONTH = "123456789OND"
+
+
+def kite_symbol(o: dict, index_expiries: list) -> str:
+    """Zerodha tradingsymbol: monthly 'LTM26DEC4200PE', Nifty weekly 'NIFTY26D1525400PE'."""
+    e = pd.Timestamp(o["expiry"])
+    tail = f"{o['strike']:g}{o['type']}"
+    if o["symbol"] == "NIFTY":
+        same_month = [x for x in index_expiries if x.year == e.year and x.month == e.month]
+        if same_month and e < max(same_month):
+            return f"NIFTY{e:%y}{_KITE_MONTH[e.month - 1]}{e.day:02d}{tail}"
+    return f"{o['symbol']}{e:%y}{e:%b}".upper() + tail
+
+
 def contract_name(o: dict) -> str:
     """e.g. 'RBLBANK 29DEC 390 PE'."""
     return f"{o['symbol']} {o['expiry']:%d%b}".upper() + f" {o['strike']:g} {o['type']}"
@@ -887,8 +901,11 @@ def scan(as_of: date | None, history: str | None = None) -> str:
         cand.sort(key=lambda o: (o["score"], o["pop"] * o["prem_lot"]), reverse=True)
         stock_opts[typ] = cand[:OPT_TOP_N]
     opt_all = idx_opts + stock_opts["PE"] + stock_opts["CE"]
+    nifty_exps = [pd.Timestamp(x) for x in sorted(ido["XpryDt"].dropna().unique())]
     for o in opt_all:
         o["contract"] = contract_name(o)
+        o["kite_symbol"] = "NFO:" + kite_symbol(o, nifty_exps)
+        o["spot_symbol"] = "NSE:NIFTY 50" if o["symbol"] == "NIFTY" else f"NSE:{o['symbol']}"
 
     # ------------------------------------------------------------- outputs
     os.makedirs(OUT_DIR, exist_ok=True)

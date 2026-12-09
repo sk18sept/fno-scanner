@@ -30,3 +30,13 @@ appends that day's option sells to `history/options_log.csv` (a rerun replaces t
 day's rows). The scheduled cloud run commits `history/` to this repo every weekday.
 
 Mechanical screen, not investment advice.
+
+Live prices: `reprice.py` rebuilds the list at live premiums after the open.
+`python3 reprice.py --list` prints the Zerodha symbols to quote (each option and its
+underlying); save the quotes to `scans/live_quotes.json` (raw Kite quote response, or
+compact `{"NFO:LTM26DEC4200PE": {"ltp": 41.2, "bid": 41.0, "time": "..."}}`), then run
+`python3 reprice.py --history history`. Sell becomes the best bid (last price if no bid),
+SL keeps the same multiple of the premium, Tgt keeps half, and lines are flagged when the
+premium jumped more than 50% since the close, when spot is already past Spot SL, or when
+the premium per lot falls below the minimum. Output: `scans/live_<date>.txt/.csv`,
+`history/<date>/live.txt/.csv` and `history/live_log.csv`.

@@ -1,0 +1,174 @@
+"""Re-price the scanner's option sells with live quotes (run after the market opens).
+
+1. python3 reprice.py --list
+       prints the instruments to quote (Zerodha symbols for each option and its underlying)
+2. fetch those quotes (for example with the Kite MCP market tool, mode=quote) and save them to
+   scans/live_quotes.json, either as the raw Kite response or compactly as
+   {"NFO:LTM26DEC4200PE": {"ltp": 41.2, "bid": 41.0, "time": "2026-12-09 09:30:05"}, ...}
+3. python3 reprice.py [--history history]
+       rebuilds the list at live prices and writes scans/live_<scan_day>.txt and .csv
+       (and history/<scan_day>/live.txt, live.csv plus history/live_log.csv)
+
+Sell = best bid (last price if there is no bid). The premium stop keeps the same multiple of
+the sell price as in the closing-price list, kept between 1.5x and 3x; the target keeps half
+the premium. Spot SL is unchanged.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+from datetime import datetime
+
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "scans")
+SL_MULT = (1.5, 3.0)
+TARGET_KEEP = 0.5
+MIN_PREM_LOT = {"NIFTY": 1500}
+MIN_PREM_LOT_STOCK = 3000
+JUMP_FLAG = 0.5  # flag premiums that rose more than this since the close
+
+
+def tick(x: float) -> float:
+    return max(0.05, round(round(x / 0.05) * 0.05, 2))
+
+
+def load_scan():
+    with open(os.path.join(OUT_DIR, "last_run.json"), encoding="utf-8") as fh:
+        status = json.load(fh)
+    if not status.get("ok"):
+        sys.exit(f"Last scan did not succeed: {status.get('error')}")
+    day = status["scan_day"]
+    path = os.path.join(OUT_DIR, f"options_{day}.csv")
+    if not os.path.exists(path):
+        sys.exit(f"No option sells for {day}.")
+    opts = pd.read_csv(path)
+    if "kite_symbol" not in opts.columns:
+        sys.exit("options file has no kite_symbol column; rerun the scanner.")
+    return day, opts
+
+
+def load_quotes(path: str) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        q = json.load(fh)
+    return q.get("data", q) if isinstance(q, dict) else {}
+
+
+def best_bid(quote: dict) -> float:
+    try:
+        return float(quote["depth"]["buy"][0]["price"])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return 0.0
+
+
+def parse_quote(q: dict) -> tuple[float, float, str]:
+    """(bid, last price, last trade time) from a Kite quote or a compact {ltp, bid, time} entry."""
+    if not q:
+        return 0.0, 0.0, ""
+    if "last_price" in q:
+        return best_bid(q), float(q.get("last_price") or 0), str(q.get("last_trade_time") or "")
+    return float(q.get("bid") or 0), float(q.get("ltp") or 0), str(q.get("time") or "")
+
+
+def reprice(opts: pd.DataFrame, quotes: dict) -> tuple[pd.DataFrame, str]:
+    rows, latest = [], ""
+    for _, o in opts.iterrows():
+        r = o.to_dict()
+        bid, ltp, t = parse_quote(quotes.get(o["kite_symbol"], {}))
+        _, spot, _ = parse_quote(quotes.get(o["spot_symbol"], {}))
+        live = bid if bid > 0 else ltp
+        latest = max(latest, t)
+        notes = []
+        if live <= 0:
+            notes.append("no live price, closing levels kept")
+            live = float(o["sell"])
+        mult = float(o["sl"]) / float(o["sell"]) if o["sell"] else SL_MULT[0]
+        mult = min(max(mult, SL_MULT[0]), SL_MULT[1])
+        sell, sl, tgt = tick(live), tick(live * mult), tick(live * TARGET_KEEP)
+        lot = float(o["lot"])
+        r.update({"close_sell": float(o["sell"]), "sell": sell, "sl": sl, "tgt": tgt,
+                  "prem_lot": sell * lot, "risk_lot": (sl - sell) * lot,
+                  "live_spot": spot if spot > 0 else math.nan, "quote_time": t})
+        if o["sell"] and live > float(o["sell"]) * (1 + JUMP_FLAG):
+            notes.append(f"premium up {live / float(o['sell']) - 1:.0%} since close, recheck")
+        if spot > 0 and ((o["type"] == "PE" and spot <= o["spot_sl"]) or (o["type"] == "CE" and spot >= o["spot_sl"])):
+            notes.append("SKIP: spot already past Spot SL")
+        floor = MIN_PREM_LOT.get(o["symbol"], MIN_PREM_LOT_STOCK)
+        if sell * lot < floor:
+            notes.append(f"premium per lot below {floor:,}")
+        r["live_note"] = "; ".join(notes)
+        rows.append(r)
+    return pd.DataFrame(rows), latest
+
+
+def render(day: str, live: pd.DataFrame, latest: str) -> str:
+    when = latest.replace("T", " ")[:16] if latest else "unknown time"
+    lines = [f"LIVE option sells ({day} scan) at {when} IST",
+             "Sell = best bid (last price if no bid). SL keeps the same multiple of the premium; Tgt keeps half.",
+             ""]
+    groups = (("Nifty weekly", live["symbol"] == "NIFTY"),
+              ("Stock puts, monthly", (live["symbol"] != "NIFTY") & (live["type"] == "PE")),
+              ("Stock calls, monthly", (live["symbol"] != "NIFTY") & (live["type"] == "CE")))
+    for title, mask in groups:
+        lines.append(f" {title}:")
+        sub = live[mask]
+        if sub.empty:
+            lines.append("  none today")
+            continue
+        lines.append(f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'Tgt':>8}{'Spot SL':>9}"
+                     f"{'Prem/lot':>10}{'Risk/lot':>10}")
+        for _, o in sub.iterrows():
+            lines.append(f"  {o['contract']:<28}{int(o['score']):>3}{o['sell']:>8.2f}{o['sl']:>8.2f}{o['tgt']:>8.2f}"
+                         f"{o['spot_sl']:>9.1f}{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}")
+            if o["live_note"]:
+                lines.append(f"    {o['live_note']}")
+    lines.append("")
+    lines.append("Mechanical screen, not advice. Check margin, results dates and news before selling.")
+    return "\n".join(lines)
+
+
+def save(day: str, live: pd.DataFrame, text: str, history: str | None) -> None:
+    live.round(4).to_csv(os.path.join(OUT_DIR, f"live_{day}.csv"), index=False)
+    with open(os.path.join(OUT_DIR, f"live_{day}.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    if not history:
+        return
+    day_dir = os.path.join(history, day)
+    os.makedirs(day_dir, exist_ok=True)
+    live.round(4).to_csv(os.path.join(day_dir, "live.csv"), index=False)
+    with open(os.path.join(day_dir, "live.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    log_path = os.path.join(history, "live_log.csv")
+    old = pd.read_csv(log_path) if os.path.exists(log_path) else pd.DataFrame()
+    if len(old) and "scan_day" in old.columns:
+        old = old[old["scan_day"].astype(str) != day]
+    new = live.copy()
+    if "scan_day" not in new.columns:
+        new.insert(0, "scan_day", day)
+    pd.concat([old, new.round(4)], ignore_index=True).to_csv(log_path, index=False)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Re-price option sells with live quotes")
+    ap.add_argument("--list", action="store_true", help="print the instruments to quote as JSON")
+    ap.add_argument("--quotes", default=os.path.join(OUT_DIR, "live_quotes.json"))
+    ap.add_argument("--history", help="also save under this folder for forward testing")
+    args = ap.parse_args()
+    day, opts = load_scan()
+    if args.list:
+        inst = list(dict.fromkeys(opts["kite_symbol"].tolist() + opts["spot_symbol"].tolist()))
+        print(json.dumps(inst))
+        return 0
+    live, latest = reprice(opts, load_quotes(args.quotes))
+    text = render(day, live, latest)
+    save(day, live, text, args.history)
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
