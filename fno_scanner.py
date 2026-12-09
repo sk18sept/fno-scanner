@@ -54,7 +54,7 @@ EVENT_URL = ("https://www.nseindia.com/api/event-calendar?index=equities&from_da
              "&to_date={b:%d-%m-%Y}")
 OPT_DELTA = (0.08, 0.30)     # sell strikes whose |delta| is in this range
 OPT_MIN_ATR_OTM = 1.0        # strike at least this many ATRs away from spot
-OPT_TARGET_KEEP = 0.5        # target: buy back once half the premium has decayed
+OPT_TARGET_KEEP = 0.5        # no profit target: once the premium trades at half, the SL moves to cost (CTC)
 OPT_SL_MULT = (1.5, 3.0)     # premium stop kept between these multiples of the sell price
 OPT_STOCK = {"min_dte": 7, "min_contracts": 100, "min_oi_lots": 100, "min_prem_lot": 3000}
 OPT_INDEX = {"min_dte": 3, "min_contracts": 5000, "min_oi_lots": 5000, "min_prem_lot": 1500}
@@ -768,7 +768,7 @@ def contract_name(o: dict) -> str:
 
 
 def option_lines(rows: list) -> list:
-    out = [f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'Tgt':>8}{'Spot SL':>9}{'POP':>5}"
+    out = [f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'CTC at':>8}{'Spot SL':>9}{'POP':>5}"
            f"{'Prem/lot':>10}{'Risk/lot':>10}"]
     for o in rows:
         out.append(f"  {contract_name(o):<28}{o['score']:>3}{o['sell']:>8.2f}{o['sl']:>8.2f}{o['tgt']:>8.2f}"
@@ -978,7 +978,7 @@ def scan(as_of: date | None, history: str | None = None) -> str:
         lines.append(f"Skipped {stale} stocks with no price for {scan_day:%d-%b}: " + ", ".join(skipped["stale prices"]))
 
     lines.append("")
-    lines.append("OPTION SELLING (sell at or above Sell; buy back at Tgt; exit at SL or if spot crosses Spot SL)")
+    lines.append("OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot crosses Spot SL)")
     for title, grp in (("Nifty weekly", idx_opts), ("Stock puts, monthly", stock_opts["PE"]),
                        ("Stock calls, monthly", stock_opts["CE"])):
         lines.append(f" {title}:")
@@ -987,7 +987,8 @@ def scan(as_of: date | None, history: str | None = None) -> str:
         else:
             lines.append("  none today")
     lines.append(f"Sell = {scan_day:%d-%b} closing premium, so recheck at the open. SL is the premium if spot "
-                 f"moves {ATR_STOP} ATR against you; Tgt keeps {1 - OPT_TARGET_KEEP:.0%} of the premium. "
+                 f"moves {ATR_STOP} ATR against you. No target: once the premium trades at CTC at (half), move the SL to "
+                 "your sell price from the next session, not intraday. "
                  "POP is the model chance of expiring worthless. Check margin before selling.")
 
     shown = [o for o in dropped if o["score"] >= OPT_MIN_SCORE]
@@ -1004,7 +1005,7 @@ def scan(as_of: date | None, history: str | None = None) -> str:
     with open(picks_file, "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
     LAST_RUN.update({"scan_day": str(scan_day), "picks_file": picks_file,
-                     "option_sells": [f"{o['contract']} @{o['sell']:.2f} SL{o['sl']:.2f} Tgt{o['tgt']:.2f}"
+                     "option_sells": [f"{o['contract']} @{o['sell']:.2f} SL{o['sl']:.2f} CTC{o['tgt']:.2f}"
                                       for o in opt_all],
                      "prices_filled_from_nse": sum(n for _, n in filled),
                      "results_skipped": len(dropped), "results_calendar": not results_note})

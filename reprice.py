@@ -29,7 +29,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "scans")
 SL_MULT = (1.5, 3.0)
-TARGET_KEEP = 0.5
+TARGET_KEEP = 0.5  # CTC level: once the premium trades here, the SL moves to the sell price
 MIN_PREM_LOT = {"NIFTY": 1500}
 MIN_PREM_LOT_STOCK = 3000
 JUMP_FLAG = 0.5  # flag premiums that rose more than this since the close
@@ -108,7 +108,8 @@ def reprice(opts: pd.DataFrame, quotes: dict) -> tuple[pd.DataFrame, str]:
 def render(day: str, live: pd.DataFrame, latest: str) -> str:
     when = latest.replace("T", " ")[:16] if latest else "unknown time"
     lines = [f"LIVE option sells ({day} scan) at {when} IST",
-             "Sell = last traded price. SL keeps the same multiple of the premium; Tgt keeps half.",
+             "Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.",
+             "CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.",
              ""]
     groups = (("Nifty weekly", live["symbol"] == "NIFTY"),
               ("Stock puts, monthly", (live["symbol"] != "NIFTY") & (live["type"] == "PE")),
@@ -119,7 +120,7 @@ def render(day: str, live: pd.DataFrame, latest: str) -> str:
         if sub.empty:
             lines.append("  none today")
             continue
-        lines.append(f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'Tgt':>8}{'Spot SL':>9}"
+        lines.append(f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'CTC at':>8}{'Spot SL':>9}"
                      f"{'Prem/lot':>10}{'Risk/lot':>10}")
         for _, o in sub.iterrows():
             lines.append(f"  {o['contract']:<28}{int(o['score']):>3}{o['sell']:>8.2f}{o['sl']:>8.2f}{o['tgt']:>8.2f}"
