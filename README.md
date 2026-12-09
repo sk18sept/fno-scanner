@@ -1,12 +1,11 @@
 # NSE F&O daily scanner
 
-Scans every NSE F&O stock after market close and ranks the strongest bullish and
-bearish setups using price trend, 20-day breakouts with volume, RSI, relative
-strength versus Nifty, futures OI build-up and option-chain OI (put/call writing,
-OI walls). Data: NSE's free daily F&O bhavcopy and ban list, plus Yahoo prices.
-
-Each pick comes with a trigger, ATR stop, target capped at the nearest OI wall,
-reward-to-risk and rupee risk per lot.
+Scans every NSE F&O stock after market close, scores each one bullish and bearish
+using price trend, 20-day breakouts with volume, RSI, relative strength versus Nifty,
+futures OI build-up and option-chain OI (put/call writing, OI walls), and turns the
+best setups into options to sell. Data: NSE's free daily F&O bhavcopy and ban list,
+plus Yahoo prices. The output lists options only; each contract is named in one
+column, e.g. `RBLBANK 29DEC 390 PE`.
 
 Option selling: for Nifty (weekly) and the best-scoring stocks (monthly), it picks an
 OTM strike to sell at or beyond the OI wall, with |delta| 0.08 to 0.30, at least 1 ATR
@@ -22,7 +21,12 @@ have no price for the scan day, the run fails rather than print stale picks.
 - Cloud / Linux: `./run_cloud.sh` (or `./run_cloud.sh --date 2026-11-20` for a past day)
 - Windows: `run_scanner.bat` from a folder next to the TradingAgents `.venv`
 
-Output goes to `scans/`: `picks_<date>.txt`, `picks_<date>.csv`, `options_<date>.csv`,
+Output goes to `scans/`: `picks_<date>.txt`, `options_<date>.csv`,
 `all_scores_<date>.csv`, `last_run.json`, `scanner.log`.
+
+Forward testing: `./run_cloud.sh --history history` also saves each day under
+`history/<date>/` (`picks.txt`, `options.csv`, `all_scores.csv`, `last_run.json`) and
+appends that day's option sells to `history/options_log.csv` (a rerun replaces the
+day's rows). The scheduled cloud run commits `history/` to this repo every weekday.
 
 Mechanical screen, not investment advice.

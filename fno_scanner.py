@@ -713,20 +713,45 @@ def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: 
             "contracts": float(r["TtlTradgVol"]), "why": r["why"]}
 
 
+def contract_name(o: dict) -> str:
+    """e.g. 'RBLBANK 29DEC 390 PE'."""
+    return f"{o['symbol']} {o['expiry']:%d%b}".upper() + f" {o['strike']:g} {o['type']}"
+
+
 def option_lines(rows: list) -> list:
-    out = [f"  {'Symbol':<11}{'Sc':>3}  {'Option':<15}{'Spot':>9}{'Sell':>8}{'SL':>8}{'Tgt':>8}"
-           f"{'Spot SL':>9}{'POP':>5}{'IV':>5}{'Prem/lot':>10}{'Risk/lot':>10}"]
+    out = [f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'Tgt':>8}{'Spot SL':>9}{'POP':>5}"
+           f"{'Prem/lot':>10}{'Risk/lot':>10}"]
     for o in rows:
-        opt = f"{o['strike']:g} {o['type']} {o['expiry']:%d%b}"
-        out.append(f"  {o['symbol']:<11}{o['score']:>3}  {opt:<15}{o['spot']:>9.1f}{o['sell']:>8.2f}{o['sl']:>8.2f}"
-                   f"{o['tgt']:>8.2f}{o['spot_sl']:>9.1f}{o['pop']:>5.0%}{o['iv']:>5.0%}"
-                   f"{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}")
-        out.append(f"  {'':<16}{o['why']}")
+        out.append(f"  {contract_name(o):<28}{o['score']:>3}{o['sell']:>8.2f}{o['sl']:>8.2f}{o['tgt']:>8.2f}"
+                   f"{o['spot_sl']:>9.1f}{o['pop']:>5.0%}{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}")
+        out.append(f"    {o['why']}")
     return out
 
 
+def save_history(root: str, tag: str, text: str, opt_all: list, allr: pd.DataFrame) -> None:
+    """Keep every day's output in history/ (committed to git) for forward testing."""
+    day_dir = os.path.join(root, tag)
+    os.makedirs(day_dir, exist_ok=True)
+    with open(os.path.join(day_dir, "picks.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    allr.round(4).to_csv(os.path.join(day_dir, "all_scores.csv"), index=False)
+    opts = pd.DataFrame(opt_all)
+    if len(opts):
+        opts.insert(0, "scan_day", tag)
+        front = ["scan_day", "contract"]
+        opts = opts[front + [c for c in opts.columns if c not in front]].round(4)
+        opts.to_csv(os.path.join(day_dir, "options.csv"), index=False)
+    log_path = os.path.join(root, "options_log.csv")
+    old = pd.read_csv(log_path) if os.path.exists(log_path) else pd.DataFrame()
+    if len(old) and "scan_day" in old.columns:
+        old = old[old["scan_day"].astype(str) != tag]  # a rerun replaces that day's rows
+    merged = pd.concat([old, opts], ignore_index=True) if len(opts) else old
+    if len(merged):
+        merged.to_csv(log_path, index=False)
+
+
 # ----------------------------------------------------------------- main scan
-def scan(as_of: date | None) -> str:
+def scan(as_of: date | None, history: str | None = None) -> str:
     session = http_session()
     end = as_of or date.today()
     files = recent_fo_files(session, end, OI_DAYS + 1)
@@ -862,48 +887,23 @@ def scan(as_of: date | None) -> str:
         cand.sort(key=lambda o: (o["score"], o["pop"] * o["prem_lot"]), reverse=True)
         stock_opts[typ] = cand[:OPT_TOP_N]
     opt_all = idx_opts + stock_opts["PE"] + stock_opts["CE"]
-
-    picks, poor_rr = [], 0
-    for side, col, why in (("LONG", "bull_score", "bull_why"), ("SHORT", "bear_score", "bear_why")):
-        cand = allr[allr[col] >= MIN_SCORE].copy()
-        cand["_oi"] = cand["oi_chg_nd"].abs()
-        cand = cand.sort_values([col, "vol_ratio", "_oi"], ascending=False)
-        taken = 0
-        for _, r in cand.iterrows():
-            if taken >= TOP_N:
-                break
-            plan = trade_plan(r.to_dict(), side)
-            if not np.isfinite(plan["rr"]) or plan["rr"] < 1.0:
-                poor_rr += 1
-                continue
-            taken += 1
-            picks.append({"side": side, "symbol": r["symbol"], "score": int(r[col]),
-                          "close": r["close"], **plan, "lot": r["lot"],
-                          "pcr": r["pcr"], "call_wall": r["call_wall"], "put_wall": r["put_wall"],
-                          "why": r[why]})
-    picks = pd.DataFrame(picks)
+    for o in opt_all:
+        o["contract"] = contract_name(o)
 
     # ------------------------------------------------------------- outputs
     os.makedirs(OUT_DIR, exist_ok=True)
     tag = f"{scan_day:%Y-%m-%d}"
     allr.round(4).to_csv(os.path.join(OUT_DIR, f"all_scores_{tag}.csv"), index=False)
-    if len(picks):
-        picks.round(2).to_csv(os.path.join(OUT_DIR, f"picks_{tag}.csv"), index=False)
     if opt_all:
         pd.DataFrame(opt_all).round(4).to_csv(os.path.join(OUT_DIR, f"options_{tag}.csv"), index=False)
 
-    sides = set(picks["side"]) if len(picks) else set()
     lines = [f"NSE F&O scan for {scan_day:%d-%b-%Y}  ({len(allr)} stocks scored)"]
     pcr_txt = f", PCR {npcr:.2f}" if np.isfinite(npcr) else ""
     lines.append(f"Nifty: {trend}, RSI {nifty['rsi']:.0f}{pcr_txt}")
     if expiry_in_window:
         lines.append(f"Expiry week: the {OI_DAYS}-day OI build-up signal is switched off today.")
-    lines.append(f"Setups at {MIN_SCORE}+/10: {int((allr['bull_score'] >= MIN_SCORE).sum())} bullish, "
-                 f"{int((allr['bear_score'] >= MIN_SCORE).sum())} bearish")
     if banned:
         lines.append("In F&O ban (skipped): " + ", ".join(sorted(banned)))
-    if poor_rr:
-        lines.append(f"Left out {poor_rr} setups whose nearest OI wall leaves less reward than risk.")
     if as_of is not None:
         lines.append("Past-date scan: today's ban list was not applied.")
     if stale:
@@ -922,43 +922,20 @@ def scan(as_of: date | None) -> str:
                  f"moves {ATR_STOP} ATR against you; Tgt keeps {1 - OPT_TARGET_KEEP:.0%} of the premium. "
                  "POP is the model chance of expiring worthless. Check margin before selling.")
 
-    lines.append("")
-    lines.append("SPOT SETUPS (stock/futures price levels)")
-    if trend == "downtrend" and "LONG" in sides:
-        lines.append("Note: longs are against the Nifty trend today.")
-    if trend == "uptrend" and "SHORT" in sides:
-        lines.append("Note: shorts are against the Nifty trend today.")
-    for side in ("LONG", "SHORT"):
-        sub = picks[picks["side"] == side] if len(picks) else picks
-        if side == "SHORT":
-            lines.append("")
-        lines.append("BULLISH (buy above trigger)" if side == "LONG" else "BEARISH (sell below trigger)")
-        if not len(sub):
-            lines.append("  none today")
-            continue
-        lines.append(f"  {'Symbol':<12}{'Score':>5}{'Close':>10}{'Trigger':>10}{'Stop':>10}{'Target':>10}"
-                     f"{'R:R':>6}{'Risk/lot':>11}")
-        for _, p in sub.iterrows():
-            flag = " *" if np.isfinite(p["rr"]) and p["rr"] < MIN_RR else ""
-            lines.append(f"  {p['symbol']:<12}{p['score']:>5}{p['close']:>10.1f}{p['trigger']:>10.1f}"
-                         f"{p['stop']:>10.1f}{p['target']:>10.1f}{p['rr']:>6.1f}{p['risk_per_lot']:>11,.0f}{flag}")
-            lines.append(f"  {'':<12}{p['why']}")
-    lines.append(f"* reward-to-risk below {MIN_RR}. Stops are {ATR_STOP} ATR from the close; targets are "
-                 f"{ATR_TARGET} ATR or the nearest OI wall.")
     lines.append("Mechanical screen, not advice. Check results dates, news and liquidity before trading.")
     text = "\n".join(lines)
     picks_file = os.path.join(OUT_DIR, f"picks_{tag}.txt")
     with open(picks_file, "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
     LAST_RUN.update({"scan_day": str(scan_day), "picks_file": picks_file,
-                     "bullish": picks[picks["side"] == "LONG"]["symbol"].tolist() if len(picks) else [],
-                     "bearish": picks[picks["side"] == "SHORT"]["symbol"].tolist() if len(picks) else [],
-                     "option_sells": [f"{o['symbol']} {o['strike']:g} {o['type']} {o['expiry']:%d%b} @{o['sell']:.2f}"
-                                      f" SL{o['sl']:.2f} Tgt{o['tgt']:.2f}" for o in opt_all],
+                     "option_sells": [f"{o['contract']} @{o['sell']:.2f} SL{o['sl']:.2f} Tgt{o['tgt']:.2f}"
+                                      for o in opt_all],
                      "prices_filled_from_nse": sum(n for _, n in filled)})
     for k, v in skipped.items():
         if v:
             log.info("Skipped (%s): %s", k, ", ".join(v))
+    if history:
+        save_history(history, tag, text, opt_all, allr)
     return text
 
 
@@ -980,11 +957,12 @@ def write_status(ok: bool, error: str | None = None) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="NSE F&O daily scanner")
     ap.add_argument("--date", help="scan as of this past date (YYYY-MM-DD)")
+    ap.add_argument("--history", help="also save the output under this folder (e.g. history) for forward testing")
     args = ap.parse_args()
     setup_logging()
     as_of = datetime.strptime(args.date, "%Y-%m-%d").date() if args.date else None
     try:
-        text = scan(as_of)
+        text = scan(as_of, args.history)
     except Exception as e:  # noqa: BLE001
         log.info("SCAN FAILED: %s", e)
         log.info(traceback.format_exc())
@@ -994,6 +972,11 @@ def main() -> int:
     print(text)
     log.info("SCAN OK")
     write_status(True)
+    if args.history and LAST_RUN.get("scan_day"):
+        import shutil
+
+        shutil.copy(os.path.join(OUT_DIR, "last_run.json"),
+                    os.path.join(args.history, LAST_RUN["scan_day"], "last_run.json"))
     return 0
 
 
