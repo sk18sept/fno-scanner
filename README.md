@@ -31,12 +31,17 @@ day's rows). The scheduled cloud run commits `history/` to this repo every weekd
 
 Mechanical screen, not investment advice.
 
+Exits (backtest Sep to Dec 2026): no profit target. Hold to expiry with the SL at the
+broker; once the premium trades at CTC at (half the sell price), move the SL to the sell
+price from the next session. Stock sells with a results board meeting before expiry are
+left out (NSE event calendar).
+
 Live prices: `reprice.py` rebuilds the list at live premiums after the open.
 `python3 reprice.py --list` prints the Zerodha symbols to quote (each option and its
 underlying); save the quotes to `scans/live_quotes.json` (raw Kite quote response, or
 compact `{"NFO:LTM26DEC4200PE": {"ltp": 41.2, "time": "..."}}`), then run
 `python3 reprice.py --history history`. Sell becomes the last traded price, SL keeps the
-same multiple of the premium, Tgt keeps half, and lines are flagged when the contract has
+same multiple of the premium, CTC at is half the premium, and lines are flagged when the contract has
 not traded yet today, when the premium jumped more than 50% since the close, when spot is
 already past Spot SL, or when the premium per lot falls below the minimum. Output: `scans/live_<date>.txt/.csv`,
 `history/<date>/live.txt/.csv` and `history/live_log.csv`.
