@@ -1,0 +1,26 @@
+LIVE option sells (2026-12-08 scan) at 2026-12-09 09:34 IST
+Sell = last traded price. SL keeps the same multiple of the premium; Tgt keeps half.
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  Prem/lot  Risk/lot
+  NIFTY 15DEC 25400 PE          8   29.60   88.80   14.80  25416.6     1,924     3,848
+  NIFTY 15DEC 26500 CE          3   38.75  116.25   19.40  26454.1     2,519     5,038
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  Prem/lot  Risk/lot
+  LTM 29DEC 4200 PE             9   35.80   94.60   17.90   4326.1     5,370     8,820
+  ABB 29DEC 7000 PE             9   49.10  130.65   24.55   7231.4     6,138    10,194
+  DATAPATTNS 29DEC 4300 PE      9   35.50   95.85   17.75   4525.7     4,438     7,544
+  ANGELONE 29DEC 340 PE         9    1.50    4.50    0.75    366.7     3,750     7,500
+  ICICIBANK 29DEC 1600 PE       9    6.70   20.10    3.35   1611.7     4,690     9,380
+  NYKAA 29DEC 340 PE            9    0.95    2.85    0.45    355.8     2,969     5,938
+    premium per lot below 3,000
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  Prem/lot  Risk/lot
+  ADANIPOWER 29DEC 205 CE      10    3.05    6.05    1.50    196.5    10,828    10,650
+  ADANIENT 29DEC 2800 CE       10   18.45   40.65    9.20   2672.8     5,701     6,860
+  CONCOR 29DEC 440 CE          10    3.70    8.00    1.85    423.8     4,625     5,375
+  LTF 29DEC 290 CE              9    2.75    6.65    1.40    281.1     6,188     8,775
+  RELIANCE 29DEC 1410 CE        9    7.65   17.35    3.80   1369.6     3,825     4,850
+  JIOFIN 29DEC 230 CE           9    1.95    4.00    1.00    221.5     4,582     4,818
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.

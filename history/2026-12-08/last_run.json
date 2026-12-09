@@ -1,9 +1,9 @@
 {
- "run_at": "2026-12-09T02:47:33",
+ "run_at": "2026-12-09T04:04:07",
  "ok": true,
  "error": null,
  "scan_day": "2026-12-08",
- "picks_file": "/home/claude/fno-scanner/scans/picks_2026-12-08.txt",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-08.txt",
  "option_sells": [
   "NIFTY 15DEC 25400 PE @28.50 SL85.50 Tgt14.25",
   "NIFTY 15DEC 26500 CE @40.45 SL121.35 Tgt20.20",
