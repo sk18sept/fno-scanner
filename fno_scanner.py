@@ -49,6 +49,9 @@ MAX_STALE_PCT = 10       # fail the run if more than this % of stocks have no pr
 RISK_FREE = 0.065            # for Black-Scholes IV and delta
 OPT_TOP_N = 6                # most stock option sells shown per side (puts, calls)
 OPT_MIN_SCORE = 6            # out of 10
+SKIP_RESULTS = True          # drop stock sells with a results board meeting before expiry (backtest Sep-Dec 2026)
+EVENT_URL = ("https://www.nseindia.com/api/event-calendar?index=equities&from_date={a:%d-%m-%Y}"
+             "&to_date={b:%d-%m-%Y}")
 OPT_DELTA = (0.08, 0.30)     # sell strikes whose |delta| is in this range
 OPT_MIN_ATR_OTM = 1.0        # strike at least this many ATRs away from spot
 OPT_TARGET_KEEP = 0.5        # target: buy back once half the premium has decayed
@@ -628,6 +631,38 @@ def _tick(x: float) -> float:
     return max(0.05, round(round(x / 0.05) * 0.05, 2))
 
 
+def results_calendar(start: date, end: date) -> dict | None:
+    """Board meetings for results between start and end, {SYMBOL: [dates]}, from NSE's event
+    calendar. None if NSE did not answer (the scan carries on and says so)."""
+    import requests
+
+    s = requests.Session()
+    s.trust_env = True
+    s.headers.update({**UA, "Accept": "application/json,*/*", "Accept-Language": "en-US,en;q=0.9"})
+    try:
+        s.get("https://www.nseindia.com/", timeout=30)
+        time.sleep(0.6)
+        r = s.get(EVENT_URL.format(a=start, b=end), timeout=60,
+                  headers={"Referer": "https://www.nseindia.com/companies-listing/corporate-filings-event-calendar"})
+        rows = r.json() if r.status_code == 200 else None
+    except Exception as e:  # noqa: BLE001
+        log.info("event calendar failed: %s", e)
+        return None
+    if not isinstance(rows, list):
+        return None
+    cal: dict = {}
+    for e in rows:
+        text = f"{e.get('purpose', '')} {e.get('bm_desc', '')}".lower()
+        if "result" not in text:
+            continue
+        try:
+            d = datetime.strptime(str(e.get("date")), "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        cal.setdefault(str(e.get("symbol", "")).upper(), []).append(d)
+    return cal
+
+
 def expiry_with_min_dte(o: pd.DataFrame, today: date, min_dte: int):
     for e in sorted(o["XpryDt"].dropna().unique()):
         if (pd.Timestamp(e) - pd.Timestamp(today)).days >= min_dte:
@@ -895,6 +930,22 @@ def scan(as_of: date | None, history: str | None = None) -> str:
                                   bool(flow), f"PCR {npcr:.2f}")
             if o:
                 idx_opts.append(o)
+    results_note, dropped = "", []
+    if SKIP_RESULTS and opt_rows:
+        last_exp = max(o["expiry"] for o in opt_rows)
+        cal = results_calendar(scan_day + timedelta(days=1), last_exp)
+        if cal is None:
+            results_note = "Results calendar unavailable from NSE today: check results dates yourself."
+        else:
+            keep = []
+            for o in opt_rows:
+                hit = [d for d in cal.get(o["symbol"], []) if scan_day < d <= o["expiry"]]
+                if hit:
+                    o["results"] = min(hit)
+                    dropped.append(o)
+                else:
+                    keep.append(o)
+            opt_rows = keep
     stock_opts = {}
     for typ in ("PE", "CE"):
         cand = [o for o in opt_rows if o["type"] == typ and o["score"] >= OPT_MIN_SCORE]
@@ -939,7 +990,15 @@ def scan(as_of: date | None, history: str | None = None) -> str:
                  f"moves {ATR_STOP} ATR against you; Tgt keeps {1 - OPT_TARGET_KEEP:.0%} of the premium. "
                  "POP is the model chance of expiring worthless. Check margin before selling.")
 
-    lines.append("Mechanical screen, not advice. Check results dates, news and liquidity before trading.")
+    shown = [o for o in dropped if o["score"] >= OPT_MIN_SCORE]
+    if shown:
+        shown.sort(key=lambda o: o["results"])
+        lines.append("Left out, results before expiry: " + ", ".join(
+            f"{o['symbol']} {o['type']} ({o['results']:%d %b})" for o in shown[:12])
+            + (f" and {len(shown) - 12} more" if len(shown) > 12 else ""))
+    if results_note:
+        lines.append(results_note)
+    lines.append("Mechanical screen, not advice. Check news and liquidity before trading.")
     text = "\n".join(lines)
     picks_file = os.path.join(OUT_DIR, f"picks_{tag}.txt")
     with open(picks_file, "w", encoding="utf-8") as fh:
@@ -947,7 +1006,8 @@ def scan(as_of: date | None, history: str | None = None) -> str:
     LAST_RUN.update({"scan_day": str(scan_day), "picks_file": picks_file,
                      "option_sells": [f"{o['contract']} @{o['sell']:.2f} SL{o['sl']:.2f} Tgt{o['tgt']:.2f}"
                                       for o in opt_all],
-                     "prices_filled_from_nse": sum(n for _, n in filled)})
+                     "prices_filled_from_nse": sum(n for _, n in filled),
+                     "results_skipped": len(dropped), "results_calendar": not results_note})
     for k, v in skipped.items():
         if v:
             log.info("Skipped (%s): %s", k, ", ".join(v))
