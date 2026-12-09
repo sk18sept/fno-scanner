@@ -4,14 +4,15 @@
        prints the instruments to quote (Zerodha symbols for each option and its underlying)
 2. fetch those quotes (for example with the Kite MCP market tool, mode=quote) and save them to
    scans/live_quotes.json, either as the raw Kite response or compactly as
-   {"NFO:LTM26DEC4200PE": {"ltp": 41.2, "bid": 41.0, "time": "2026-12-09 09:30:05"}, ...}
+   {"NFO:LTM26DEC4200PE": {"ltp": 41.2, "time": "2026-12-09 09:30:05"}, ...}
 3. python3 reprice.py [--history history]
        rebuilds the list at live prices and writes scans/live_<scan_day>.txt and .csv
        (and history/<scan_day>/live.txt, live.csv plus history/live_log.csv)
 
-Sell = best bid (last price if there is no bid). The premium stop keeps the same multiple of
-the sell price as in the closing-price list, kept between 1.5x and 3x; the target keeps half
-the premium. Spot SL is unchanged.
+Sell = last traded price (you handle the spread when placing the order). The premium stop
+keeps the same multiple of the sell price as in the closing-price list, kept between 1.5x and
+3x; the target keeps half the premium. Spot SL is unchanged. A contract that has not traded
+yet today is flagged, because its last price is from an earlier session.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import math
 import os
 import sys
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -31,6 +33,7 @@ TARGET_KEEP = 0.5
 MIN_PREM_LOT = {"NIFTY": 1500}
 MIN_PREM_LOT_STOCK = 3000
 JUMP_FLAG = 0.5  # flag premiums that rose more than this since the close
+IST = ZoneInfo("Asia/Kolkata")
 
 
 def tick(x: float) -> float:
@@ -58,34 +61,31 @@ def load_quotes(path: str) -> dict:
     return q.get("data", q) if isinstance(q, dict) else {}
 
 
-def best_bid(quote: dict) -> float:
-    try:
-        return float(quote["depth"]["buy"][0]["price"])
-    except (KeyError, IndexError, TypeError, ValueError):
-        return 0.0
-
-
-def parse_quote(q: dict) -> tuple[float, float, str]:
-    """(bid, last price, last trade time) from a Kite quote or a compact {ltp, bid, time} entry."""
+def parse_quote(q: dict) -> tuple[float, str]:
+    """(last price, last trade time) from a Kite quote or a compact {ltp, time} entry."""
     if not q:
-        return 0.0, 0.0, ""
+        return 0.0, ""
     if "last_price" in q:
-        return best_bid(q), float(q.get("last_price") or 0), str(q.get("last_trade_time") or "")
-    return float(q.get("bid") or 0), float(q.get("ltp") or 0), str(q.get("time") or "")
+        ltp, t = float(q.get("last_price") or 0), str(q.get("last_trade_time") or "")
+    else:
+        ltp, t = float(q.get("ltp") or 0), str(q.get("time") or "")
+    return ltp, ("" if t.startswith("0001") else t)  # Kite sends year 1 when there is no trade time
 
 
 def reprice(opts: pd.DataFrame, quotes: dict) -> tuple[pd.DataFrame, str]:
     rows, latest = [], ""
+    today = datetime.now(IST).strftime("%Y-%m-%d")
     for _, o in opts.iterrows():
         r = o.to_dict()
-        bid, ltp, t = parse_quote(quotes.get(o["kite_symbol"], {}))
-        _, spot, _ = parse_quote(quotes.get(o["spot_symbol"], {}))
-        live = bid if bid > 0 else ltp
+        live, t = parse_quote(quotes.get(o["kite_symbol"], {}))
+        spot, _ = parse_quote(quotes.get(o["spot_symbol"], {}))
         latest = max(latest, t)
         notes = []
         if live <= 0:
             notes.append("no live price, closing levels kept")
             live = float(o["sell"])
+        elif t and t[:10] < today:
+            notes.append(f"no trade yet today, last price from {pd.Timestamp(t[:10]):%d %b}")
         mult = float(o["sl"]) / float(o["sell"]) if o["sell"] else SL_MULT[0]
         mult = min(max(mult, SL_MULT[0]), SL_MULT[1])
         sell, sl, tgt = tick(live), tick(live * mult), tick(live * TARGET_KEEP)
@@ -108,7 +108,7 @@ def reprice(opts: pd.DataFrame, quotes: dict) -> tuple[pd.DataFrame, str]:
 def render(day: str, live: pd.DataFrame, latest: str) -> str:
     when = latest.replace("T", " ")[:16] if latest else "unknown time"
     lines = [f"LIVE option sells ({day} scan) at {when} IST",
-             "Sell = best bid (last price if no bid). SL keeps the same multiple of the premium; Tgt keeps half.",
+             "Sell = last traded price. SL keeps the same multiple of the premium; Tgt keeps half.",
              ""]
     groups = (("Nifty weekly", live["symbol"] == "NIFTY"),
               ("Stock puts, monthly", (live["symbol"] != "NIFTY") & (live["type"] == "PE")),

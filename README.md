@@ -34,9 +34,14 @@ Mechanical screen, not investment advice.
 Live prices: `reprice.py` rebuilds the list at live premiums after the open.
 `python3 reprice.py --list` prints the Zerodha symbols to quote (each option and its
 underlying); save the quotes to `scans/live_quotes.json` (raw Kite quote response, or
-compact `{"NFO:LTM26DEC4200PE": {"ltp": 41.2, "bid": 41.0, "time": "..."}}`), then run
-`python3 reprice.py --history history`. Sell becomes the best bid (last price if no bid),
-SL keeps the same multiple of the premium, Tgt keeps half, and lines are flagged when the
-premium jumped more than 50% since the close, when spot is already past Spot SL, or when
-the premium per lot falls below the minimum. Output: `scans/live_<date>.txt/.csv`,
+compact `{"NFO:LTM26DEC4200PE": {"ltp": 41.2, "time": "..."}}`), then run
+`python3 reprice.py --history history`. Sell becomes the last traded price, SL keeps the
+same multiple of the premium, Tgt keeps half, and lines are flagged when the contract has
+not traded yet today, when the premium jumped more than 50% since the close, when spot is
+already past Spot SL, or when the premium per lot falls below the minimum. Output: `scans/live_<date>.txt/.csv`,
 `history/<date>/live.txt/.csv` and `history/live_log.csv`.
+
+Holidays: `python3 trading_day.py` exits 1 on weekends and on the dates in
+`nse_holidays.csv` (NSE F&O holiday circular), and the morning run stops there. Add the next
+year's dates when NSE publishes them. The morning run also stops if Reliance has not traded
+today by 09:30, which catches unlisted closures.
