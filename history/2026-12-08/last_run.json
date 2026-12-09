@@ -1,0 +1,24 @@
+{
+ "run_at": "2026-12-09T02:47:33",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-08",
+ "picks_file": "/home/claude/fno-scanner/scans/picks_2026-12-08.txt",
+ "option_sells": [
+  "NIFTY 15DEC 25400 PE @28.50 SL85.50 Tgt14.25",
+  "NIFTY 15DEC 26500 CE @40.45 SL121.35 Tgt20.20",
+  "LTM 29DEC 4200 PE @40.50 SL107.00 Tgt20.25",
+  "ABB 29DEC 7000 PE @45.50 SL121.05 Tgt22.75",
+  "DATAPATTNS 29DEC 4300 PE @44.45 SL120.00 Tgt22.20",
+  "ANGELONE 29DEC 340 PE @2.05 SL6.15 Tgt1.00",
+  "ICICIBANK 29DEC 1600 PE @7.20 SL21.60 Tgt3.60",
+  "NYKAA 29DEC 340 PE @1.50 SL4.50 Tgt0.75",
+  "ADANIPOWER 29DEC 205 CE @2.70 SL5.40 Tgt1.35",
+  "ADANIENT 29DEC 2800 CE @19.90 SL43.85 Tgt9.95",
+  "CONCOR 29DEC 440 CE @3.40 SL7.35 Tgt1.70",
+  "LTF 29DEC 290 CE @2.40 SL5.80 Tgt1.20",
+  "RELIANCE 29DEC 1410 CE @8.30 SL18.80 Tgt4.15",
+  "JIOFIN 29DEC 230 CE @1.65 SL3.40 Tgt0.80"
+ ],
+ "prices_filled_from_nse": 63
+}

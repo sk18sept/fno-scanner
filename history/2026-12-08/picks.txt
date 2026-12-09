@@ -1,0 +1,41 @@
+NSE F&O scan for 08-Dec-2026  (184 stocks scored)
+Nifty: uptrend, RSI 65, PCR 0.90
+In F&O ban (skipped): AMBUJACEM, APLAPOLLO, KAYNES
+
+OPTION SELLING (sell at or above Sell; buy back at Tgt; exit at SL or if spot crosses Spot SL)
+ Nifty weekly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  POP  Prem/lot  Risk/lot
+  NIFTY 15DEC 25400 PE          8   28.50   85.50   14.25  25416.6  88%     1,852     3,705
+    Nifty uptrend, below put wall 25500, wall still growing, fresh writing at strike, 1.5 ATR OTM
+  NIFTY 15DEC 26500 CE          3   40.45  121.35   20.20  26454.1  85%     2,629     5,258
+    Nifty uptrend, fresh writing at strike, 1.6 ATR OTM
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  POP  Prem/lot  Risk/lot
+  LTM 29DEC 4200 PE             9   40.50  107.00   20.25   4326.1  80%     6,075     9,975
+    bull 7/10, below put wall 4500, wall still growing, IV 38% vs HV 32%, 2.4 ATR OTM, put writing
+  ABB 29DEC 7000 PE             9   45.50  121.05   22.75   7231.4  83%     5,688     9,444
+    bull 6/10, below put wall 7000, wall still growing, fresh writing at strike, IV 31% vs HV 22%, 2.7 ATR OTM, put writing
+  DATAPATTNS 29DEC 4300 PE      9   44.45  120.00   22.20   4525.7  83%     5,556     9,444
+    bull 9/10, below put wall 4500, wall still growing, fresh writing at strike, 2.7 ATR OTM, put writing
+  ANGELONE 29DEC 340 PE         9    2.05    6.15    1.00    366.7  88%     5,125    10,250
+    bull 5/10, below put wall 340, wall still growing, fresh writing at strike, IV 46% vs HV 36%, 3.3 ATR OTM, put writing
+  ICICIBANK 29DEC 1600 PE       9    7.20   21.60    3.60   1611.7  82%     5,040    10,080
+    bull 7/10, below put wall 1600, wall still growing, fresh writing at strike, 1.8 ATR OTM, put writing
+  NYKAA 29DEC 340 PE            9    1.50    4.50    0.75    355.8  88%     4,688     9,375
+    bull 7/10, below put wall 360, wall still growing, fresh writing at strike, 3.1 ATR OTM, put writing
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL     Tgt  Spot SL  POP  Prem/lot  Risk/lot
+  ADANIPOWER 29DEC 205 CE      10    2.70    5.40    1.35    196.5  80%     9,585     9,585
+    bear 9/10, above call wall 195, wall still growing, fresh writing at strike, IV 47% vs HV 28%, 2.8 ATR OTM, call writing
+  ADANIENT 29DEC 2800 CE       10   19.90   43.85    9.95   2672.8  85%     6,149     7,401
+    bear 7/10, above call wall 2700, wall still growing, fresh writing at strike, IV 36% vs HV 19%, 3.3 ATR OTM, call writing
+  CONCOR 29DEC 440 CE          10    3.40    7.35    1.70    423.8  83%     4,250     4,938
+    bear 7/10, above call wall 430, wall still growing, fresh writing at strike, IV 33% vs HV 20%, 3.0 ATR OTM, call writing
+  LTF 29DEC 290 CE              9    2.40    5.80    1.20    281.1  82%     5,400     7,650
+    bear 6/10, above call wall 290, wall still growing, fresh writing at strike, IV 35% vs HV 28%, 2.6 ATR OTM, call writing
+  RELIANCE 29DEC 1410 CE        9    8.30   18.80    4.15   1369.6  83%     4,150     5,250
+    bear 5/10, above call wall 1400, wall still growing, fresh writing at strike, IV 26% vs HV 16%, 2.9 ATR OTM, call writing
+  JIOFIN 29DEC 230 CE           9    1.65    3.40    0.80    221.5  83%     3,878     4,112
+    bear 6/10, above call wall 230, wall still growing, fresh writing at strike, IV 31% vs HV 20%, 3.3 ATR OTM, call writing
+Sell = 08-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you; Tgt keeps 50% of the premium. POP is the model chance of expiring worthless. Check margin before selling.
+Mechanical screen, not advice. Check results dates, news and liquidity before trading.
