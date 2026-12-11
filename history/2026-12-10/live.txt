@@ -1,0 +1,27 @@
+LIVE option sells (2026-12-10 scan) at 2026-12-11 09:46 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  NIFTY 15DEC 25350 PE          4   38.15  114.45   19.05  25350.0     2,480     4,960
+  NIFTY 15DEC 26250 CE          7   17.90   53.70    8.95  26219.4     1,164     2,327
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  ABB 29DEC 6900 PE             9   41.00  120.30   20.50   7130.8     5,125     9,912
+  DIVISLAB 29DEC 11800 PE       8   66.05  171.35   33.00  12277.8     6,605    10,530
+  UNIONBANK 29DEC 200 PE        8    1.95    5.30    1.00    204.8     8,629    14,824
+  ATHERENERG 29DEC 1800 PE      8   15.20   38.50    7.60   1934.6     5,700     8,738
+  MOTILALOFS 29DEC 1140 PE      8    6.70   20.10    3.35   1218.5     5,192    10,385
+  ICICIBANK 29DEC 1600 PE       8    8.10   24.30    4.05   1607.7     5,670    11,340
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  LTF 29DEC 290 CE             10    2.05    5.05    1.00    277.0     4,612     6,750
+  RELIANCE 29DEC 1350 CE       10    9.25   22.60    4.60   1323.7     4,625     6,675
+  SHRIRAMFIN 29DEC 1000 CE     10    3.70    9.75    1.85    942.9     3,052     4,991
+  SUPREMEIND 29DEC 3300 CE     10   22.00   52.85   11.00   3186.8     3,850     5,399
+  ADANIPOWER 29DEC 210 CE       9    2.25    4.65    1.10    199.0     7,988     8,520
+  ADANIENT 29DEC 2700 CE        9   18.30   40.70    9.15   2617.6     5,655     6,922
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
