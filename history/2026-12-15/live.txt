@@ -1,0 +1,31 @@
+LIVE option sells (2026-12-15 scan) at 2026-12-16 09:18 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  NIFTY 22DEC 25400 PE          5   38.75  116.25   19.40  25413.1     2,519     5,038
+  NIFTY 22DEC 26400 CE          3   32.70   98.10   16.35  26388.1     2,126     4,251
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  ATHERENERG 29DEC 1940 PE      9   28.50   65.50   14.25   1961.2    10,688    13,875
+    no trade yet today, last price from 15 Dec
+  SIEMENS 29DEC 3500 PE         9   11.10   33.30    5.55   3563.6     1,942     3,885
+    premium per lot below 3,000
+  MAHABANK 29DEC 95 PE          9    1.65    4.90    0.80     98.9    10,725    21,125
+    premium up 228% since close, recheck
+  LODHA 29DEC 1160 PE           8    9.50   28.50    4.75   1175.3     5,938    11,875
+  TECHM 29DEC 900 PE            8    7.00   21.00    3.50    917.3     8,400    16,800
+    premium up 92% since close, recheck
+  UNOMINDA 29DEC 1360 PE        8    7.55   22.65    3.80   1385.6     4,152     8,305
+    no trade yet today, last price from 15 Dec
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  VMM 29DEC 85 CE               9    0.85    2.30    0.40     83.7     4,122     7,032
+  PREMIERENE 29DEC 840 CE       9    5.75   16.15    2.90    824.6     3,738     6,760
+  KEI 29DEC 4000 CE             8   35.00  102.65   17.50   3944.4     6,125    11,839
+  POLYCAB 29DEC 8000 CE         8   33.85  101.55   16.90   7761.7     4,231     8,462
+  MUTHOOTFIN 29DEC 2650 CE      8   18.55   55.65    9.30   2615.2     5,101    10,202
+  ADANIGREEN 29DEC 1300 CE      8    5.80   15.00    2.90   1206.8     3,480     5,520
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.

@@ -1,0 +1,41 @@
+NSE F&O scan for 15-Dec-2026  (184 stocks scored)
+Nifty: uptrend, RSI 62, PCR 0.84
+In F&O ban (skipped): AMBUJACEM, KAYNES, MANAPPURAM, SAIL
+
+OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot crosses Spot SL)
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  NIFTY 22DEC 25400 PE          5   27.15   81.45   13.55  25413.1  88%     1,765     3,530
+    Nifty uptrend, fresh writing at strike, 1.5 ATR OTM
+  NIFTY 22DEC 26400 CE          3   50.10  150.30   25.05  26388.1  82%     3,256     6,513
+    Nifty uptrend, fresh writing at strike, 1.5 ATR OTM
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  ATHERENERG 29DEC 1940 PE      9   28.50   65.50   14.25   1961.2  73%    10,688    13,875
+    bull 7/10, below put wall 2000, wall still growing, fresh writing at strike, IV 48% vs HV 40%, 1.8 ATR OTM, put writing
+  SIEMENS 29DEC 3500 PE         9   19.55   58.65    9.80   3563.6  82%     3,421     6,842
+    bull 6/10, below put wall 3700, wall still growing, fresh writing at strike, IV 31% vs HV 22%, 2.2 ATR OTM, put writing
+  MAHABANK 29DEC 95 PE          9    0.50    1.50    0.25     98.9  87%     3,250     6,500
+    bull 7/10, below put wall 100, wall still growing, fresh writing at strike, 2.6 ATR OTM, put writing
+  LODHA 29DEC 1160 PE           8    9.25   27.75    4.60   1175.3  81%     5,781    11,562
+    bull 7/10, below put wall 1200, IV 41% vs HV 34%, 1.8 ATR OTM, put writing
+  TECHM 29DEC 900 PE            8    3.65   10.95    1.80    917.3  86%     4,380     8,760
+    bull 6/10, below put wall 950, wall still growing, fresh writing at strike, 2.1 ATR OTM, put writing
+  UNOMINDA 29DEC 1360 PE        8    7.55   22.65    3.80   1385.6  84%     4,152     8,305
+    bull 6/10, below put wall 1400, wall still growing, IV 34% vs HV 28%, 2.1 ATR OTM, put writing
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  VMM 29DEC 85 CE               9    0.80    2.15    0.40     83.7  80%     3,880     6,547
+    bear 9/10, above call wall 85, wall still growing, fresh writing at strike, 1.9 ATR OTM, call writing
+  PREMIERENE 29DEC 840 CE       9    5.50   15.45    2.75    824.6  82%     3,575     6,467
+    bear 8/10, above call wall 820, wall still growing, fresh writing at strike, IV 34% vs HV 25%, 2.1 ATR OTM
+  KEI 29DEC 4000 CE             8   30.85   90.50   15.40   3944.4  81%     5,399    10,439
+    bear 5/10, above call wall 4000, wall still growing, fresh writing at strike, 1.9 ATR OTM, call writing
+  POLYCAB 29DEC 8000 CE         8   31.40   94.20   15.70   7761.7  87%     3,925     7,850
+    bear 6/10, above call wall 8000, wall still growing, fresh writing at strike, 2.7 ATR OTM, call writing
+  MUTHOOTFIN 29DEC 2650 CE      8   14.20   42.60    7.10   2615.2  84%     3,905     7,810
+    bear 6/10, above call wall 2600, wall still growing, fresh writing at strike, 1.9 ATR OTM, call writing
+  ADANIGREEN 29DEC 1300 CE      8    5.55   14.35    2.75   1206.8  91%     3,330     5,280
+    bear 5/10, above call wall 1300, wall still growing, fresh writing at strike, IV 49% vs HV 28%, 3.8 ATR OTM
+Sell = 15-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you. No target: once the premium trades at CTC at (half), move the SL to your sell price from the next session, not intraday. POP is the model chance of expiring worthless. Check margin before selling.
+Mechanical screen, not advice. Check news and liquidity before trading.
