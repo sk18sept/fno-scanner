@@ -1,0 +1,2 @@
+fill_date,scan_day,contract,kite_symbol,list_sell,fill_price,lots,lot_size,list_sl,list_ctc_at,list_spot_sl,note
+2026-12-16,2026-12-15,ATHERENERG 29DEC 1940 PE,NFO:ATHERENERG26DEC1940PE,28.50,25.10,,375,65.50,14.25,1961.2,"entered by user at 25.1; lots not recorded; list sell 28.50 was last traded 15 Dec"
