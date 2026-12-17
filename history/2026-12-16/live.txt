@@ -1,0 +1,33 @@
+LIVE option sells (2026-12-16 scan) at 2026-12-17 09:21 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  NIFTY 22DEC 25150 PE          8   40.25  120.75   20.10  25185.8     2,616     5,232
+    premium up 64% since close, recheck
+  NIFTY 22DEC 26150 CE          4   21.55   64.65   10.80  26147.6     1,401     2,802
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  DATAPATTNS 29DEC 4600 PE      9   36.95  109.95   18.50   4727.3     4,619     9,125
+  ATHERENERG 29DEC 1880 PE      8   12.00   30.50    6.00   1950.9     4,500     6,938
+    no trade yet today, last price from 16 Dec
+  FORCEMOT 29DEC 24000 PE       8  187.75  563.25   93.90  24296.6     4,694     9,388
+  LODHA 29DEC 1140 PE           8    7.30   21.90    3.65   1177.8     4,562     9,125
+  MFSL 29DEC 1380 PE            8   11.95   35.85    5.95   1380.1     4,780     9,560
+  KOTAKBANK 29DEC 495 PE        8    1.55    4.65    0.80    499.7     3,100     6,200
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
+  PREMIERENE 29DEC 820 CE       9    5.65   16.95    2.80    811.5     3,673     7,345
+  JUBLFOOD 29DEC 450 CE         9    1.90    5.60    0.95    439.9     2,375     4,625
+    premium per lot below 3,000
+  MAHABANK 29DEC 102 CE         8    0.90    2.75    0.45    101.2     5,850    12,025
+  PNB 29DEC 158 CE              8    0.50    1.45    0.25    149.6     4,000     7,600
+    no trade yet today, last price from 16 Dec
+  ASHOKLEY 29DEC 162.5 CE       8    0.45    1.25    0.20    155.8     2,250     4,000
+    premium per lot below 3,000
+  WIPRO 29DEC 200 CE            8    0.90    2.70    0.45    196.4     2,700     5,400
+    premium per lot below 3,000
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
