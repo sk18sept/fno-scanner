@@ -52,6 +52,10 @@ def load_scan():
     opts = pd.read_csv(path)
     if "kite_symbol" not in opts.columns:
         sys.exit("options file has no kite_symbol column; rerun the scanner.")
+    scores = os.path.join(OUT_DIR, f"all_scores_{day}.csv")
+    if os.path.exists(scores):  # bull/bear scores per stock, shown on each row
+        s = pd.read_csv(scores)[["symbol", "bull_score", "bear_score"]]
+        opts = opts.merge(s, on="symbol", how="left")
     return day, opts
 
 
@@ -109,7 +113,8 @@ def render(day: str, live: pd.DataFrame, latest: str) -> str:
     when = latest.replace("T", " ")[:16] if latest else "unknown time"
     lines = [f"LIVE option sells ({day} scan) at {when} IST",
              "Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.",
-             "CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.",
+             "Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 "
+             "(n/a: the Nifty index is not scored).",
              ""]
     groups = (("Nifty weekly", live["symbol"] == "NIFTY"),
               ("Stock puts, monthly", (live["symbol"] != "NIFTY") & (live["type"] == "PE")),
@@ -120,11 +125,13 @@ def render(day: str, live: pd.DataFrame, latest: str) -> str:
         if sub.empty:
             lines.append("  none today")
             continue
-        lines.append(f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'CTC at':>8}{'Spot SL':>9}"
-                     f"{'Prem/lot':>10}{'Risk/lot':>10}")
+        lines.append(f"  {'Contract':<28}{'Sc':>3}{'Sell':>8}{'SL':>8}{'Prem/lot':>10}{'Risk/lot':>10}"
+                     f"{'Prem/Risk':>11}{'Bull/Bear':>11}")
         for _, o in sub.iterrows():
-            lines.append(f"  {o['contract']:<28}{int(o['score']):>3}{o['sell']:>8.2f}{o['sl']:>8.2f}{o['tgt']:>8.2f}"
-                         f"{o['spot_sl']:>9.1f}{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}")
+            ratio = o["prem_lot"] / o["risk_lot"] if o["risk_lot"] else math.nan
+            bb = "n/a" if pd.isna(o.get("bull_score")) else f"{int(o['bull_score'])}/{int(o['bear_score'])}"
+            lines.append(f"  {o['contract']:<28}{int(o['score']):>3}{o['sell']:>8.2f}{o['sl']:>8.2f}"
+                         f"{o['prem_lot']:>10,.0f}{o['risk_lot']:>10,.0f}{ratio:>11.2f}{bb:>11}")
             if o["live_note"]:
                 lines.append(f"    {o['live_note']}")
     lines.append("")
