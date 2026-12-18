@@ -1,31 +1,31 @@
-LIVE option sells (2026-12-17 scan) at 2026-12-18 09:18 IST
+LIVE option sells (2026-12-17 scan) at 2026-12-18 12:09 IST
 Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
-CTC at = half the premium: once it trades there, move the SL to your sell price from the next session.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
 
  Nifty weekly:
-  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
-  NIFTY 22DEC 25300 PE          7   43.20  129.60   21.60  25300.0     2,808     5,616
-  NIFTY 22DEC 26000 CE          3   28.35   85.05   14.20  26000.0     1,843     3,685
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  NIFTY 22DEC 25300 PE          7   12.90   38.70       838     1,677       0.50        n/a
+    premium per lot below 1,500
+  NIFTY 22DEC 26000 CE          3   36.10  108.30     2,346     4,693       0.50        n/a
  Stock puts, monthly:
-  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
-  ATHERENERG 29DEC 2000 PE      9   17.30   47.35    8.65   2067.4     6,488    11,269
-  DIVISLAB 29DEC 11800 PE       9   37.70  113.10   18.85  12260.8     3,770     7,540
-    no trade yet today, last price from 17 Dec
-  GLENMARK 29DEC 3000 PE        9   10.85   32.55    5.40   3137.9     4,069     8,137
-  BANKBARODA 29DEC 277.5 PE     9    1.15    3.45    0.55    279.5     3,364     6,728
-  ANGELONE 29DEC 375 PE         8    2.75    8.25    1.40    376.6     6,875    13,750
-    no trade yet today, last price from 17 Dec
-  RBLBANK 29DEC 395 PE          8    1.75    5.25    0.90    397.2     5,556    11,112
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ATHERENERG 29DEC 2000 PE      9   13.55   37.10     5,081     8,831       0.58        8/1
+  DIVISLAB 29DEC 11800 PE       9   37.00  111.00     3,700     7,400       0.50        5/1
+  GLENMARK 29DEC 3000 PE        9    9.45   28.35     3,544     7,088       0.50        8/1
+  BANKBARODA 29DEC 277.5 PE     9    0.50    1.50     1,462     2,925       0.50        7/1
+    premium per lot below 3,000
+  ANGELONE 29DEC 375 PE         8    2.25    6.75     5,625    11,250       0.50        7/1
+  RBLBANK 29DEC 395 PE          8    1.45    4.35     4,604     9,207       0.50        7/1
  Stock calls, monthly:
-  Contract                     Sc    Sell      SL  CTC at  Spot SL  Prem/lot  Risk/lot
-  MUTHOOTFIN 29DEC 2600 CE      8   11.90   35.70    5.95   2579.8     3,272     6,545
-  GMRAIRPORT 29DEC 98 CE        8    0.35    1.10    0.20     97.0     2,441     5,231
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  MUTHOOTFIN 29DEC 2600 CE      8   12.05   36.15     3,314     6,627       0.50        1/5
+  GMRAIRPORT 29DEC 98 CE        8    0.30    0.85     2,092     3,836       0.55        0/7
     premium per lot below 3,000
-  LTF 29DEC 280 CE              7    1.70    5.00    0.85    275.8     3,825     7,425
-  KEI 29DEC 4000 CE             7   15.35   46.05    7.70   3894.9     2,686     5,372
+  LTF 29DEC 280 CE              7    2.40    7.05     5,400    10,462       0.52        1/8
+  KEI 29DEC 4000 CE             7   11.70   35.10     2,047     4,095       0.50        2/7
     premium per lot below 3,000
-  WAAREEENER 29DEC 2400 CE      7   11.90   32.80    5.95   2400.0     2,082     3,657
+  WAAREEENER 29DEC 2400 CE      7    4.50   12.40       788     1,382       0.57        1/8
     premium per lot below 3,000
-  ASHOKLEY 29DEC 155 CE         6    0.95    2.60    0.45    154.0     4,750     8,250
+  ASHOKLEY 29DEC 155 CE         6    0.85    2.35     4,250     7,500       0.57        1/7
 
 Mechanical screen, not advice. Check margin, results dates and news before selling.

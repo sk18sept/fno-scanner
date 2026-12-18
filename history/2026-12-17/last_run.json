@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-18T03:48:11",
+ "run_at": "2026-12-18T06:38:52",
  "ok": true,
  "error": null,
  "scan_day": "2026-12-17",
@@ -20,7 +20,7 @@
   "WAAREEENER 29DEC 2400 CE @18.35 SL50.60 CTC9.20",
   "ASHOKLEY 29DEC 155 CE @1.15 SL3.20 CTC0.55"
  ],
- "prices_filled_from_nse": 67,
+ "prices_filled_from_nse": 66,
  "results_skipped": 0,
  "results_calendar": true
 }
