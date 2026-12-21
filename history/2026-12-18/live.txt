@@ -1,0 +1,32 @@
+LIVE option sells (2026-12-18 scan) at 2026-12-21 09:18 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  NIFTY 22DEC 26050 CE          4    8.25   24.75       536     1,072       0.50        n/a
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  KALYANKJIL 29DEC 650 PE      10    3.95   11.85     5,332    10,665       0.50        8/0
+    premium up 65% since close, recheck
+  COROMANDEL 29DEC 1960 PE     10    3.20    9.60       960     1,920       0.50        7/2
+    premium per lot below 3,000
+  COFORGE 29DEC 2200 PE         9   13.50   40.50     6,412    12,825       0.50        9/1
+  TECHM 29DEC 910 PE            9    3.00    9.00     3,600     7,200       0.50        7/0
+  ANGELONE 29DEC 370 PE         9    1.55    4.65     3,875     7,750       0.50        7/0
+  INDUSINDBK 29DEC 970 PE       9    9.70   29.10     6,790    13,580       0.50        7/0
+    premium up 80% since close, recheck
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  IDEA 29DEC 12 CE              8    0.05    0.15     3,574     7,147       0.50        1/5
+  MOTHERSON 29DEC 180 CE        8    0.55    1.60     3,383     6,458       0.52        2/5
+  PAYTM 29DEC 1780 CE           8    3.90   11.70     2,828     5,655       0.50        2/5
+    premium per lot below 3,000
+  LTM 29DEC 4400 CE             8   22.90   68.70     3,435     6,870       0.50        2/5
+  PATANJALI 29DEC 335 CE        8    1.90    5.70     2,042     4,085       0.50        1/7
+    premium per lot below 3,000
+  PNBHOUSING 29DEC 1160 CE      8    4.05   12.15     2,632     5,265       0.50        2/5
+    premium per lot below 3,000
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
