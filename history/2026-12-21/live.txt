@@ -1,0 +1,33 @@
+LIVE option sells (2026-12-21 scan) at 2026-12-22 09:34 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  NIFTY 29DEC 25050 PE          7   36.00  108.00     2,340     4,680       0.50        n/a
+  NIFTY 29DEC 26050 CE          8   20.65   61.95     1,342     2,685       0.50        n/a
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ACUTAAS 29DEC 4100 PE         9   34.80  103.60     5,220    10,320       0.51        7/0
+  DATAPATTNS 29DEC 4800 PE      8   21.80   65.40     2,725     5,450       0.50        9/1
+    premium per lot below 3,000
+  POWERINDIA 29DEC 30000 PE     7  161.40  484.20     4,035     8,070       0.50        5/3
+  LODHA 29DEC 1180 PE           7    5.50   16.50     3,438     6,875       0.50        7/2
+  DIVISLAB 29DEC 11800 PE       7   22.50   67.50     2,250     4,500       0.50        5/2
+    premium per lot below 3,000
+  TECHM 29DEC 910 PE            7    2.30    6.90     2,760     5,520       0.50        6/0
+    premium per lot below 3,000
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ADANIENT 29DEC 2400 CE       10    7.95   23.85     2,457     4,913       0.50        0/8
+    premium per lot below 3,000
+  IDEA 29DEC 12 CE              9    0.05    0.10     3,574     3,574       1.00        1/6
+  PNB 29DEC 154 CE              9    0.30    0.85     2,400     4,400       0.55        2/5
+    premium per lot below 3,000
+  ADANIPOWER 29DEC 200 CE       8    1.05    2.50     3,728     5,148       0.72        2/5
+  ASHOKLEY 29DEC 150 CE         8    0.60    1.85     3,000     6,250       0.48        1/7
+  KARURVYSYA 29DEC 330 CE       7    1.90    5.40     2,945     5,425       0.54        2/7
+    premium per lot below 3,000
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
