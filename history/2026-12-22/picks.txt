@@ -1,0 +1,29 @@
+NSE F&O scan for 22-Dec-2026  (183 stocks scored)
+Nifty: mixed, RSI 51, PCR 0.77
+In F&O ban (skipped): AMBUJACEM, BANDHANBNK, KAYNES, MANAPPURAM, SAIL
+
+OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot crosses Spot SL)
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  NIFTY 29DEC 25150 PE          3   42.25  126.75   21.10  25150.0  81%     2,746     5,492
+    Nifty mixed, fresh writing at strike, 1.0 ATR OTM
+  NIFTY 29DEC 25850 CE          4   34.45  103.35   17.20  25850.0  83%     2,239     4,478
+    Nifty mixed, fresh writing at strike, 1.2 ATR OTM, PCR 0.77
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  LAURUSLABS 29DEC 2700 PE      9    8.40   25.20    4.20   2726.0  87%     3,570     7,140
+    bull 8/10, below put wall 2700, wall still growing, fresh writing at strike, 1.8 ATR OTM, put writing
+  ACUTAAS 29DEC 4200 PE         9   24.35   73.05   12.20   4230.2  82%     3,652     7,305
+    bull 9/10, below put wall 4300, fresh writing at strike, IV 44% vs HV 24%, 1.7 ATR OTM, put writing
+  GLENMARK 29DEC 3160 PE        8   11.20   33.60    5.60   3183.0  86%     4,200     8,400
+    bull 5/10, below put wall 3200, wall still growing, fresh writing at strike, 1.7 ATR OTM, put writing
+  DIVISLAB 29DEC 12400 PE       6   56.00  168.00   28.00  12469.3  82%     5,600    11,200
+    bull 7/10, fresh writing at strike, 1.7 ATR OTM, put writing
+  LODHA 29DEC 1200 PE           6    6.15   18.45    3.10   1200.0  82%     3,844     7,687
+    bull 7/10, below put wall 1200, 1.5 ATR OTM, put writing
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  ADANIPOWER 29DEC 195 CE       7    1.05    3.15    0.50    194.7  81%     3,728     7,455
+    bear 5/10, above call wall 195, IV 36% vs HV 26%, 1.6 ATR OTM, call writing
+Sell = 22-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you. No target: once the premium trades at CTC at (half), move the SL to your sell price from the next session, not intraday. POP is the model chance of expiring worthless. Check margin before selling.
+Mechanical screen, not advice. Check news and liquidity before trading.

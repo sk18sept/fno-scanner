@@ -1,0 +1,20 @@
+{
+ "run_at": "2026-12-23T04:11:45",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-22",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-22.txt",
+ "option_sells": [
+  "NIFTY 29DEC 25150 PE @42.25 SL126.75 CTC21.10",
+  "NIFTY 29DEC 25850 CE @34.45 SL103.35 CTC17.20",
+  "LAURUSLABS 29DEC 2700 PE @8.40 SL25.20 CTC4.20",
+  "ACUTAAS 29DEC 4200 PE @24.35 SL73.05 CTC12.20",
+  "GLENMARK 29DEC 3160 PE @11.20 SL33.60 CTC5.60",
+  "DIVISLAB 29DEC 12400 PE @56.00 SL168.00 CTC28.00",
+  "LODHA 29DEC 1200 PE @6.15 SL18.45 CTC3.10",
+  "ADANIPOWER 29DEC 195 CE @1.05 SL3.15 CTC0.50"
+ ],
+ "prices_filled_from_nse": 56,
+ "results_skipped": 0,
+ "results_calendar": true
+}
