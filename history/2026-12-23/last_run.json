@@ -1,0 +1,26 @@
+{
+ "run_at": "2026-12-24T04:11:28",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-23",
+ "picks_file": "/home/claude/fno-scanner/scans/picks_2026-12-23.txt",
+ "option_sells": [
+  "NIFTY 29DEC 25200 PE @37.95 SL113.85 CTC19.00",
+  "NIFTY 29DEC 25850 CE @24.60 SL73.80 CTC12.30",
+  "KALYANKJIL 25JAN 600 PE @7.30 SL16.85 CTC3.65",
+  "BHEL 25JAN 400 PE @3.15 SL7.30 CTC1.55",
+  "ABB 25JAN 7000 PE @66.95 SL148.70 CTC33.50",
+  "TITAN 25JAN 4500 PE @25.70 SL68.60 CTC12.85",
+  "LT 25JAN 4050 PE @19.40 SL48.30 CTC9.70",
+  "IOC 25JAN 135 PE @0.65 SL1.70 CTC0.30",
+  "ASHOKLEY 25JAN 160 CE @1.35 SL2.50 CTC0.70",
+  "POLYCAB 25JAN 8000 CE @47.40 SL96.30 CTC23.70",
+  "IDEA 25JAN 13 CE @0.10 SL0.20 CTC0.05",
+  "PAGEIND 25JAN 32000 CE @249.65 SL518.60 CTC124.80",
+  "CGPOWER 25JAN 900 CE @5.05 SL10.30 CTC2.50",
+  "JIOFIN 25JAN 225 CE @1.70 SL3.10 CTC0.85"
+ ],
+ "prices_filled_from_nse": 12,
+ "results_skipped": 4,
+ "results_calendar": true
+}

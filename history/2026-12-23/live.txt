@@ -1,0 +1,29 @@
+LIVE option sells (2026-12-23 scan) at 2026-12-24 09:41 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  NIFTY 29DEC 25200 PE          6   35.90  107.70     2,334     4,667       0.50        n/a
+  NIFTY 29DEC 25850 CE          3   15.65   46.95     1,017     2,035       0.50        n/a
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  KALYANKJIL 25JAN 600 PE      10    6.50   15.00     8,775    11,475       0.76        7/1
+  BHEL 25JAN 400 PE             9    3.20    7.40     8,400    11,025       0.76        6/1
+  ABB 25JAN 7000 PE             9   56.95  126.50     7,119     8,694       0.82        6/1
+  TITAN 25JAN 4500 PE           9   24.60   65.65     4,305     7,184       0.60        7/0
+  LT 25JAN 4050 PE              9   19.40   48.30     3,395     5,058       0.67        5/2
+    no trade yet today, last price from 23 Dec
+  IOC 25JAN 135 PE              9    0.60    1.60     2,925     4,875       0.60        5/2
+    premium per lot below 3,000
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ASHOKLEY 25JAN 160 CE        10    1.30    2.40     6,500     5,500       1.18        1/7
+  POLYCAB 25JAN 8000 CE        10   46.70   94.90     5,838     6,025       0.97        1/7
+  IDEA 25JAN 13 CE              9    0.15    0.25    10,721     7,148       1.50        1/6
+  PAGEIND 25JAN 32000 CE        9  230.00  477.80     4,600     4,956       0.93        1/5
+  CGPOWER 25JAN 900 CE          9    5.15   10.50     4,378     4,548       0.96        1/5
+  JIOFIN 25JAN 225 CE           9    1.70    3.10     3,995     3,290       1.21        1/6
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.

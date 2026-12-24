@@ -1,0 +1,42 @@
+NSE F&O scan for 23-Dec-2026  (183 stocks scored)
+Nifty: mixed, RSI 52, PCR 0.83
+In F&O ban (skipped): AMBUJACEM, BANDHANBNK, KAYNES, MANAPPURAM, SAIL
+
+OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot crosses Spot SL)
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  NIFTY 29DEC 25200 PE          6   37.95  113.85   19.00  25200.0  82%     2,467     4,933
+    Nifty mixed, below put wall 25500, wall still growing, fresh writing at strike, 1.1 ATR OTM
+  NIFTY 29DEC 25850 CE          3   24.60   73.80   12.30  25850.0  84%     1,599     3,198
+    Nifty mixed, fresh writing at strike, 1.1 ATR OTM
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  KALYANKJIL 25JAN 600 PE      10    7.30   16.85    3.65    673.1  85%     9,855    12,893
+    bull 7/10, below put wall 700, wall still growing, fresh writing at strike, IV 55% vs HV 42%, 4.1 ATR OTM, put writing
+  BHEL 25JAN 400 PE             9    3.15    7.30    1.55    433.8  86%     8,269    10,894
+    bull 6/10, below put wall 420, wall still growing, fresh writing at strike, IV 38% vs HV 23%, 4.2 ATR OTM, put writing
+  ABB 25JAN 7000 PE             9   66.95  148.70   33.50   7298.0  81%     8,369    10,219
+    bull 6/10, below put wall 7000, wall still growing, fresh writing at strike, IV 31% vs HV 21%, 3.1 ATR OTM, put writing
+  TITAN 25JAN 4500 PE           9   25.70   68.60   12.85   4676.3  85%     4,498     7,507
+    bull 7/10, below put wall 4500, wall still growing, fresh writing at strike, 3.1 ATR OTM, put writing
+  LT 25JAN 4050 PE              9   19.40   48.30    9.70   4175.6  84%     3,395     5,058
+    bull 5/10, below put wall 4200, wall still growing, fresh writing at strike, IV 20% vs HV 16%, 3.2 ATR OTM, put writing
+  IOC 25JAN 135 PE              9    0.65    1.70    0.30    141.6  87%     3,169     5,119
+    bull 5/10, below put wall 140, wall still growing, fresh writing at strike, IV 25% vs HV 20%, 3.7 ATR OTM, put writing
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  ASHOKLEY 25JAN 160 CE        10    1.35    2.50    0.70    147.8  86%     6,750     5,750
+    bear 7/10, above call wall 150, wall still growing, fresh writing at strike, IV 37% vs HV 24%, 4.6 ATR OTM, call writing
+  POLYCAB 25JAN 8000 CE        10   47.40   96.30   23.70   7418.0  88%     5,925     6,112
+    bear 7/10, above call wall 8000, wall still growing, fresh writing at strike, IV 32% vs HV 23%, 4.7 ATR OTM, call writing
+  IDEA 25JAN 13 CE              9    0.10    0.20    0.05     11.4  89%     7,148     7,148
+    bear 6/10, above call wall 12, wall still growing, fresh writing at strike, IV 52% vs HV 22%, 6.1 ATR OTM, call writing
+  PAGEIND 25JAN 32000 CE        9  249.65  518.60  124.80  30673.4  83%     4,993     5,379
+    bear 5/10, above call wall 32000, wall still growing, fresh writing at strike, IV 27% vs HV 21%, 3.4 ATR OTM, call writing
+  CGPOWER 25JAN 900 CE          9    5.05   10.30    2.50    822.5  89%     4,292     4,463
+    bear 5/10, above call wall 800, wall still growing, fresh writing at strike, IV 35% vs HV 21%, 5.1 ATR OTM, call writing
+  JIOFIN 25JAN 225 CE           9    1.70    3.10    0.85    211.1  85%     3,995     3,290
+    bear 6/10, above call wall 210, wall still growing, fresh writing at strike, IV 31% vs HV 18%, 4.6 ATR OTM, call writing
+Sell = 23-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you. No target: once the premium trades at CTC at (half), move the SL to your sell price from the next session, not intraday. POP is the model chance of expiring worthless. Check margin before selling.
+Left out, results before expiry: INFY CE (13 Jan), HDFCBANK PE (16 Jan), CIPLA PE (22 Jan), COFORGE PE (22 Jan)
+Mechanical screen, not advice. Check news and liquidity before trading.
