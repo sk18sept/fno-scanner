@@ -671,7 +671,8 @@ def expiry_with_min_dte(o: pd.DataFrame, today: date, min_dte: int):
 
 
 def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: dict,
-                      bias_pts: int, bias_txt: str, flow_pt: bool, flow_txt: str):
+                      bias_pts: int, bias_txt: str, flow_pt: bool, flow_txt: str,
+                      lot_by_exp: dict = None):
     """Pick the best OTM strike to sell on one side of one underlying's chain.
 
     Score out of 10: direction (0-2), strike at or beyond the OI wall (2), wall still
@@ -682,7 +683,9 @@ def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: 
     if exp is None:
         return None
     typ = "PE" if put else "CE"
-    spot, atr, lot, hv = info["spot"], info["atr"], info["lot"], info.get("hv20", np.nan)
+    spot, atr, hv = info["spot"], info["atr"], info.get("hv20", np.nan)
+    # Lot of the futures contract with the same expiry (lot sizes differ by series).
+    lot = info["lot"] if lot_by_exp is None else lot_by_exp.get(pd.Timestamp(exp), np.nan)
     ch = o[(o["XpryDt"] == exp) & (o["OptnTp"] == typ)]
     side = ch[ch["StrkPric"] < spot] if put else ch[ch["StrkPric"] > spot]
     if side.empty or not (np.isfinite(atr) and atr > 0 and np.isfinite(lot) and lot > 0):
@@ -845,6 +848,12 @@ def scan(as_of: date | None, history: str | None = None) -> str:
 
     sto = fo[fo["FinInstrmTp"] == "STO"]
     sto_by = {s: g for s, g in sto.groupby("TckrSymb")}
+    # Lot size per symbol and expiry, from its futures (STF) and Nifty index futures (IDF) rows.
+    lots_by_exp = {}
+    for (sym_, exp_), lot_ in (fo[fo["FinInstrmTp"].isin(["STF", "IDF"])]
+                               .groupby(["TckrSymb", "XpryDt"])["NewBrdLotQty"].first().items()):
+        if pd.notna(lot_) and pd.notna(exp_):
+            lots_by_exp.setdefault(sym_, {})[pd.Timestamp(exp_)] = float(lot_)
     sto_prev = fo_prev[fo_prev["FinInstrmTp"] == "STO"]
     sto_prev_by = {s: g for s, g in sto_prev.groupby("TckrSymb")}
 
@@ -899,7 +908,8 @@ def scan(as_of: date | None, history: str | None = None) -> str:
                 flow = "put writing" if put else "call writing"
                 o = best_short_option(sto_by[sym], r, put, scan_day, OPT_STOCK, 2 if main_s >= 7 else 1,
                                       f"{'bull' if put else 'bear'} {main_s}/10",
-                                      flow in (btags if put else stags), flow)
+                                      flow in (btags if put else stags), flow,
+                                      lot_by_exp=lots_by_exp.get(sym, {}))
                 if o:
                     opt_rows.append(o)
         r.update({"bull_score": bs, "bull_why": ", ".join(btags),
@@ -927,7 +937,7 @@ def scan(as_of: date | None, history: str | None = None) -> str:
             bias = 2 if trend == good else 0 if trend == bad else 1
             flow = np.isfinite(npcr) and (npcr >= 1.0 if put else npcr <= 0.8)
             o = best_short_option(ido, info, put, scan_day, OPT_INDEX, bias, f"Nifty {trend}",
-                                  bool(flow), f"PCR {npcr:.2f}")
+                                  bool(flow), f"PCR {npcr:.2f}", lot_by_exp=lots_by_exp.get("NIFTY", {}))
             if o:
                 idx_opts.append(o)
     results_note, dropped = "", []
