@@ -11,30 +11,30 @@ OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot cro
   Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
   KALYANKJIL 25JAN 600 PE      10    5.85   14.15    2.90    676.2  87%     7,897    11,205
     bull 7/10, below put wall 700, wall still growing, fresh writing at strike, IV 52% vs HV 42%, 4.3 ATR OTM, put writing
-  RBLBANK 25JAN 380 PE          9    3.35    8.35    1.70    397.5  82%    10,636    15,875
-    bull 6/10, below put wall 400, wall still growing, fresh writing at strike, IV 33% vs HV 27%, 2.9 ATR OTM, put writing
   POLICYBZR 25JAN 1140 PE       9   33.20   63.45   16.60   1155.3  68%    11,620    10,588
     bull 7/10, below put wall 1200, wall still growing, fresh writing at strike, IV 50% vs HV 28%, 1.8 ATR OTM, put writing
   DIVISLAB 25JAN 11800 PE       9   88.70  200.90   44.35  12489.4  84%     8,870    11,220
     bull 7/10, below put wall 12500, fresh writing at strike, IV 32% vs HV 26%, 3.8 ATR OTM, put writing
-  BHEL 25JAN 400 PE             9    3.30    7.50    1.65    433.4  85%     8,662    11,025
-    bull 5/10, below put wall 420, wall still growing, fresh writing at strike, IV 39% vs HV 23%, 4.2 ATR OTM, put writing
   YESBANK 25JAN 18 PE           9    0.25    0.55    0.10     18.8  77%     7,775     9,330
     bull 7/10, below put wall 18, wall still growing, fresh writing at strike, IV 40% vs HV 33%, 2.7 ATR OTM, put writing
+  BHEL 25JAN 410 PE             9    4.60    9.90    2.30    433.4  81%     5,750     6,625
+    bull 5/10, below put wall 420, wall still growing, fresh writing at strike, IV 38% vs HV 23%, 3.4 ATR OTM, put writing
+  RBLBANK 25JAN 380 PE          9    3.35    8.35    1.70    397.5  82%     4,271     6,375
+    bull 6/10, below put wall 400, wall still growing, fresh writing at strike, IV 33% vs HV 27%, 2.9 ATR OTM, put writing
  Stock calls, monthly:
   Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
   DMART 25JAN 3700 CE          10   28.25   56.90   14.10   3545.8  82%     4,238     4,298
     bear 7/10, above call wall 3650, wall still growing, fresh writing at strike, IV 26% vs HV 20%, 3.5 ATR OTM, call writing
   ADANIPOWER 25JAN 215 CE       9    2.35    4.10    1.20    198.9  84%     8,342     6,212
     bear 5/10, above call wall 200, wall still growing, fresh writing at strike, IV 41% vs HV 26%, 4.6 ATR OTM, call writing
-  IDEA 25JAN 13 CE              9    0.10    0.15    0.05     11.3  90%     7,148     3,574
-    bear 6/10, above call wall 12, wall still growing, fresh writing at strike, IV 49% vs HV 21%, 6.3 ATR OTM, call writing
   SAGILITY 25JAN 45 CE          9    0.45    0.90    0.20     42.6  83%     5,400     5,400
     bear 8/10, above call wall 45, wall still growing, fresh writing at strike, 3.3 ATR OTM, call writing
   AMBER 25JAN 7000 CE           9   50.25  123.05   25.10   6655.2  85%     5,025     7,280
     bear 7/10, above call wall 6400, wall still growing, fresh writing at strike, IV 31% vs HV 23%, 3.2 ATR OTM
   KEI 25JAN 4000 CE             9   26.90   62.00   13.45   3704.3  88%     4,708     6,142
     bear 7/10, above call wall 4000, wall still growing, fresh writing at strike, IV 37% vs HV 27%, 3.9 ATR OTM
+  HAVELLS 25JAN 1100 CE         9    8.85   19.50    4.40   1058.4  82%     4,425     5,325
+    bear 5/10, above call wall 1100, wall still growing, fresh writing at strike, IV 27% vs HV 19%, 3.0 ATR OTM, call writing
 Sell = 24-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you. No target: once the premium trades at CTC at (half), move the SL to your sell price from the next session, not intraday. POP is the model chance of expiring worthless. Check margin before selling.
 Left out, results before expiry: TCS CE (12 Jan), ICICILIFE CE (13 Jan), HDFCBANK PE (16 Jan), CIPLA PE (22 Jan), INDUSINDBK PE (23 Jan)
 Mechanical screen, not advice. Check news and liquidity before trading.
