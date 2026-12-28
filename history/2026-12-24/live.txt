@@ -1,0 +1,26 @@
+LIVE option sells (2026-12-24 scan) at 2026-12-28 09:47 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  NIFTY 29DEC 25600 CE          4    6.80   20.40       442       884       0.50        n/a
+    premium per lot below 1,500
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  KALYANKJIL 25JAN 600 PE      10    5.80   14.05     7,830    11,138       0.70        7/1
+  RBLBANK 25JAN 380 PE          9    3.60    8.95    11,430    16,986       0.67        6/0
+  POLICYBZR 25JAN 1140 PE       9   27.45   52.45     9,608     8,750       1.10        7/1
+  DIVISLAB 25JAN 11800 PE       9   89.00  201.60     8,900    11,260       0.79        7/1
+  BHEL 25JAN 400 PE             9    3.15    7.15     8,269    10,500       0.79        5/1
+  YESBANK 25JAN 18 PE           9    0.25    0.55     7,775     9,330       0.83        7/2
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  DMART 25JAN 3700 CE          10   30.95   62.35     4,642     4,710       0.99        1/7
+  ADANIPOWER 25JAN 215 CE       9    1.65    2.85     5,858     4,260       1.37        1/5
+  IDEA 25JAN 13 CE              9    0.10    0.15     7,148     3,574       2.00        1/6
+  SAGILITY 25JAN 45 CE          9    0.40    0.80     4,800     4,800       1.00        1/8
+  AMBER 25JAN 7000 CE           9   40.80   99.90     4,080     5,910       0.69        0/7
+  KEI 25JAN 4000 CE             9   22.05   50.80     3,859     5,031       0.77        2/7
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
