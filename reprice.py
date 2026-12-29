@@ -36,8 +36,17 @@ JUMP_FLAG = 0.5  # flag premiums that rose more than this since the close
 IST = ZoneInfo("Asia/Kolkata")
 
 
-def tick(x: float) -> float:
-    return max(0.05, round(round(x / 0.05) * 0.05, 2))
+def tick_size(symbol: str, spot: float) -> float:
+    """NSE option tick: 0.01 for stock options whose underlying trades below Rs 250, else 0.05
+    (NSE circular FAOP70382, from 3 Nov 2025, reset monthly). Index options stay at 0.05."""
+    if symbol == "NIFTY" or not (spot > 0):
+        return 0.05
+    return 0.01 if spot < 250 else 0.05
+
+
+def tick(x: float, step: float = 0.05) -> float:
+    """Snap a derived price (stop, target) to the contract's tick, at least one tick."""
+    return max(step, round(round(x / step) * step, 2))
 
 
 def load_scan():
@@ -92,7 +101,10 @@ def reprice(opts: pd.DataFrame, quotes: dict) -> tuple[pd.DataFrame, str]:
             notes.append(f"no trade yet today, last price from {pd.Timestamp(t[:10]):%d %b}")
         mult = float(o["sl"]) / float(o["sell"]) if o["sell"] else SL_MULT[0]
         mult = min(max(mult, SL_MULT[0]), SL_MULT[1])
-        sell, sl, tgt = tick(live), tick(live * mult), tick(live * TARGET_KEEP)
+        # The last traded price is already a valid exchange price: keep it exactly as quoted.
+        step = tick_size(o["symbol"], float(o["spot"]))
+        sell = round(live, 2)
+        sl, tgt = max(tick(live * mult, step), round(sell + step, 2)), tick(live * TARGET_KEEP, step)
         lot = float(o["lot"])
         r.update({"close_sell": float(o["sell"]), "sell": sell, "sl": sl, "tgt": tgt,
                   "prem_lot": sell * lot, "risk_lot": (sl - sell) * lot,

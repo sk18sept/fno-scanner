@@ -627,8 +627,17 @@ def implied_vol(price, S, K, T, put: bool):
     return np.where((iv < 0.02) | (iv > 2.9), np.nan, iv)
 
 
-def _tick(x: float) -> float:
-    return max(0.05, round(round(x / 0.05) * 0.05, 2))
+def _tick_size(symbol: str, spot: float) -> float:
+    """NSE option tick: 0.01 for stock options whose underlying trades below Rs 250, else 0.05
+    (NSE circular FAOP70382, from 3 Nov 2025, reset monthly). Index options stay at 0.05."""
+    if symbol == "NIFTY" or not (spot > 0):
+        return 0.05
+    return 0.01 if spot < 250 else 0.05
+
+
+def _tick(x: float, step: float = 0.05) -> float:
+    """Snap a derived price (stop, target) to the contract's tick, at least one tick."""
+    return max(step, round(round(x / step) * step, 2))
 
 
 def results_calendar(start: date, end: date) -> dict | None:
@@ -737,13 +746,15 @@ def best_short_option(o: pd.DataFrame, info: dict, put: bool, today: date, lim: 
     c["score"], c["why"] = scored[0].astype(int), scored[1]
     r = c.sort_values(["score", "prem_lot"], ascending=False).iloc[0]
 
-    k, p, v = float(r["StrkPric"]), _tick(float(r["ClsPric"])), float(r["iv"])
+    # The exchange's closing price is already on a valid tick: keep it exactly.
+    step = _tick_size(info["symbol"], spot)
+    k, p, v = float(r["StrkPric"]), round(float(r["ClsPric"]), 2), float(r["iv"])
     # Exit if spot moves 1.5 ATR against the position (never past the strike).
     spot_sl = max(spot - ATR_STOP * atr, k) if put else min(spot + ATR_STOP * atr, k)
     t1 = max(T - 1 / 365.0, 1 / 365.0)
     adverse = float(bs_price(spot_sl, k, t1, v * (1.1 if put else 1.0), put))  # puts get an IV bump in a fall
-    sl = _tick(min(max(adverse, OPT_SL_MULT[0] * p), OPT_SL_MULT[1] * p))
-    tgt = _tick(p * OPT_TARGET_KEEP)
+    sl = max(_tick(min(max(adverse, OPT_SL_MULT[0] * p), OPT_SL_MULT[1] * p), step), round(p + step, 2))
+    tgt = _tick(p * OPT_TARGET_KEEP, step)
     return {"symbol": info["symbol"], "type": typ, "strike": k, "expiry": exp.date(), "dte": int(T * 365),
             "spot": spot, "sell": p, "sl": sl, "tgt": tgt, "spot_sl": spot_sl, "pop": float(r["pop"]),
             "delta": float(r["delta"]), "iv": v, "hv20": hv, "lot": lot, "prem_lot": p * lot,
