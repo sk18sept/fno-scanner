@@ -1,0 +1,24 @@
+{
+ "run_at": "2026-12-29T04:11:42",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-28",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-28.txt",
+ "option_sells": [
+  "ABB 25JAN 7000 PE @53.75 SL125.60 CTC26.90",
+  "POLICYBZR 25JAN 1060 PE @17.05 SL35.45 CTC8.50",
+  "SIEMENS 25JAN 3500 PE @30.20 SL75.20 CTC15.10",
+  "BANKBARODA 25JAN 260 PE @1.25 SL3.40 CTC0.60",
+  "NYKAA 25JAN 340 PE @2.15 SL5.30 CTC1.05",
+  "ATHERENERG 25JAN 2000 PE @42.10 SL83.50 CTC21.05",
+  "MARUTI 25JAN 14000 CE @108.15 SL222.50 CTC54.10",
+  "ADANIGREEN 25JAN 1180 CE @14.60 SL31.30 CTC7.30",
+  "ASHOKLEY 25JAN 152.5 CE @1.50 SL2.90 CTC0.75",
+  "UPL 25JAN 530 CE @4.50 SL10.65 CTC2.25",
+  "MAZDOCK 25JAN 2000 CE @28.40 SL54.45 CTC14.20",
+  "SUZLON 25JAN 36 CE @0.45 SL0.85 CTC0.20"
+ ],
+ "prices_filled_from_nse": 75,
+ "results_skipped": 6,
+ "results_calendar": true
+}

@@ -1,0 +1,25 @@
+LIVE option sells (2026-12-28 scan) at 2026-12-29 09:42 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  none today
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ABB 25JAN 7000 PE             9   42.00   98.15     5,250     7,019       0.75        6/1
+  POLICYBZR 25JAN 1060 PE       9   13.00   27.05     4,550     4,918       0.93        6/1
+  SIEMENS 25JAN 3500 PE         9   26.45   65.85     4,629     6,895       0.67        6/1
+  BANKBARODA 25JAN 260 PE       9    1.15    3.15     3,364     5,850       0.57        7/1
+  NYKAA 25JAN 340 PE            9    1.70    4.20     2,678     3,938       0.68        6/2
+    premium per lot below 3,000
+  ATHERENERG 25JAN 2000 PE      8   29.80   59.10    11,175    10,988       1.02        5/1
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  MARUTI 25JAN 14000 CE        10  105.60  217.25     5,280     5,582       0.95        1/7
+  ADANIGREEN 25JAN 1180 CE      9   13.95   29.90     8,370     9,570       0.87        0/6
+  ASHOKLEY 25JAN 152.5 CE       9    1.45    2.85     7,250     7,000       1.04        1/8
+  UPL 25JAN 530 CE              9    4.55   10.75     6,165     8,401       0.73        0/5
+  MAZDOCK 25JAN 2000 CE         9   23.20   44.50     5,220     4,792       1.09        2/7
+  SUZLON 25JAN 36 CE            9    0.40    0.70     5,080     3,810       1.33        1/6
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
