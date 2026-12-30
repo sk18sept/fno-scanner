@@ -1,0 +1,24 @@
+{
+ "run_at": "2026-12-30T04:11:27",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-29",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-29.txt",
+ "option_sells": [
+  "BHEL 25JAN 410 PE @3.45 SL7.95 CTC1.70",
+  "DIVISLAB 25JAN 12000 PE @90.40 SL198.80 CTC45.20",
+  "SONACOMS 25JAN 920 PE @7.10 SL16.80 CTC3.55",
+  "BSE 25JAN 3850 PE @35.75 SL85.25 CTC17.90",
+  "POLICYBZR 25JAN 1060 PE @15.20 SL31.45 CTC7.60",
+  "KALYANKJIL 25JAN 640 PE @9.50 SL20.50 CTC4.75",
+  "ASHOKLEY 25JAN 150 CE @1.15 SL2.33 CTC0.57",
+  "OFSS 25JAN 10000 CE @84.30 SL169.20 CTC42.15",
+  "CANBK 25JAN 140 CE @0.53 SL1.22 CTC0.26",
+  "RECLTD 25JAN 300 CE @2.40 SL4.85 CTC1.20",
+  "MARUTI 25JAN 14000 CE @64.25 SL150.65 CTC32.10",
+  "ASTRAL 25JAN 1240 CE @7.20 SL15.15 CTC3.60"
+ ],
+ "prices_filled_from_nse": 48,
+ "results_skipped": 13,
+ "results_calendar": true
+}
