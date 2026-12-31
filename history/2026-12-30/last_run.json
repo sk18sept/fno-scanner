@@ -1,0 +1,24 @@
+{
+ "run_at": "2026-12-31T04:11:51",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-30",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-30.txt",
+ "option_sells": [
+  "SONACOMS 25JAN 950 PE @9.05 SL20.25 CTC4.50",
+  "DIVISLAB 25JAN 12000 PE @87.45 SL194.95 CTC43.70",
+  "BIOCON 25JAN 410 PE @3.45 SL7.95 CTC1.70",
+  "KALYANKJIL 25JAN 630 PE @7.75 SL17.70 CTC3.90",
+  "GLENMARK 25JAN 3000 PE @20.55 SL49.10 CTC10.30",
+  "PERSISTENT 25JAN 5600 PE @45.00 SL113.65 CTC22.50",
+  "SHRIRAMFIN 25JAN 900 CE @8.85 SL18.30 CTC4.40",
+  "IRFC 25JAN 81 CE @0.89 SL1.78 CTC0.44",
+  "HINDALCO 25JAN 930 CE @7.20 SL15.25 CTC3.60",
+  "CUMMINSIND 25JAN 4450 CE @45.95 SL98.70 CTC23.00",
+  "SUZLON 25JAN 35 CE @0.33 SL0.70 CTC0.16",
+  "ASHOKLEY 25JAN 150 CE @0.80 SL1.73 CTC0.40"
+ ],
+ "prices_filled_from_nse": 50,
+ "results_skipped": 8,
+ "results_calendar": true
+}

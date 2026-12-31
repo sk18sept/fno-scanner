@@ -1,0 +1,28 @@
+LIVE option sells (2026-12-30 scan) at 2026-12-31 09:42 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  none today
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  SONACOMS 25JAN 950 PE        10   10.20   22.80    12,495    15,435       0.81        8/1
+  DIVISLAB 25JAN 12000 PE      10  111.10  247.65    11,110    13,655       0.81        8/1
+  BIOCON 25JAN 410 PE          10    4.30    9.90    10,750    14,000       0.77        7/1
+  KALYANKJIL 25JAN 630 PE       9   23.60   53.90    31,860    40,905       0.78        6/0
+    premium up 205% since close, recheck; SKIP: spot already past Spot SL
+  GLENMARK 25JAN 3000 PE        9   21.70   51.85     8,138    11,306       0.72        6/1
+  PERSISTENT 25JAN 5600 PE      9   45.00  113.65     5,625     8,581       0.66        5/0
+    no trade yet today, last price from 30 Dec
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  SHRIRAMFIN 25JAN 900 CE      10    8.45   17.45     6,971     7,425       0.94        1/7
+  IRFC 25JAN 81 CE             10    0.90    1.80     5,805     5,805       1.00        1/9
+  HINDALCO 25JAN 930 CE        10   20.00   42.35    14,000    15,645       0.89        1/8
+    premium up 178% since close, recheck; SKIP: spot already past Spot SL
+  CUMMINSIND 25JAN 4450 CE     10   45.95   98.70     4,595     5,275       0.87        1/8
+    no trade yet today, last price from 30 Dec
+  SUZLON 25JAN 35 CE           10    0.29    0.62     3,683     4,191       0.88        1/7
+  ASHOKLEY 25JAN 150 CE        10    0.71    1.54     3,550     4,150       0.86        1/7
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
