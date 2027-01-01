@@ -1,0 +1,24 @@
+{
+ "run_at": "2027-01-01T04:11:26",
+ "ok": true,
+ "error": null,
+ "scan_day": "2026-12-31",
+ "picks_file": "/tmp/fno-scanner/scans/picks_2026-12-31.txt",
+ "option_sells": [
+  "ETERNAL 25JAN 380 PE @2.80 SL6.25 CTC1.40",
+  "ABB 25JAN 7000 PE @42.55 SL108.00 CTC21.25",
+  "SONACOMS 25JAN 950 PE @7.95 SL18.90 CTC4.00",
+  "FORCEMOT 25JAN 24000 PE @221.30 SL518.95 CTC110.65",
+  "INDHOTEL 25JAN 870 PE @5.60 SL16.50 CTC2.80",
+  "AUROPHARMA 25JAN 1800 PE @9.75 SL25.45 CTC4.90",
+  "ASTRAL 25JAN 1200 CE @7.85 SL18.00 CTC3.90",
+  "ASHOKLEY 25JAN 145 CE @1.66 SL3.36 CTC0.83",
+  "LTM 25JAN 4500 CE @35.35 SL74.60 CTC17.70",
+  "JUBLFOOD 25JAN 440 CE @3.65 SL8.15 CTC1.80",
+  "JSWENERGY 25JAN 520 CE @4.20 SL10.05 CTC2.10",
+  "AMBER 25JAN 6700 CE @41.35 SL110.75 CTC20.70"
+ ],
+ "prices_filled_from_nse": 64,
+ "results_skipped": 14,
+ "results_calendar": true
+}

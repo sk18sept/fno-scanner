@@ -1,0 +1,39 @@
+NSE F&O scan for 31-Dec-2026  (190 stocks scored)
+Nifty: mixed, RSI 48, PCR 0.77
+Expiry week: the 5-day OI build-up signal is switched off today.
+In F&O ban (skipped): SAIL
+
+OPTION SELLING (sell at or above Sell; hold to expiry; exit at SL or if spot crosses Spot SL)
+ Nifty weekly:
+  none today
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  ETERNAL 25JAN 380 PE         10    2.80    6.25    1.40    403.1  84%     6,790     8,366
+    bull 7/10, below put wall 400, wall still growing, fresh writing at strike, IV 35% vs HV 27%, 4.0 ATR OTM, put writing
+  ABB 25JAN 7000 PE            10   42.55  108.00   21.25   7331.7  85%     5,319     8,181
+    bull 7/10, below put wall 7500, wall still growing, fresh writing at strike, IV 31% vs HV 21%, 3.4 ATR OTM, put writing
+  SONACOMS 25JAN 950 PE         9    7.95   18.90    4.00    994.0  82%     9,739    13,414
+    bull 6/10, below put wall 1000, wall still growing, fresh writing at strike, IV 35% vs HV 26%, 3.2 ATR OTM, put writing
+  FORCEMOT 25JAN 24000 PE       9  221.30  518.95  110.65  25929.0  84%     6,639     8,930
+    bull 5/10, below put wall 24000, wall still growing, fresh writing at strike, IV 46% vs HV 30%, 3.8 ATR OTM, put writing
+  INDHOTEL 25JAN 870 PE         9    5.60   16.50    2.80    888.4  82%     5,600    10,900
+    bull 6/10, below put wall 900, wall still growing, fresh writing at strike, IV 26% vs HV 21%, 2.2 ATR OTM, put writing
+  AUROPHARMA 25JAN 1800 PE      9    9.75   25.45    4.90   1862.2  84%     5,362     8,635
+    bull 6/10, below put wall 1800, wall still growing, fresh writing at strike, IV 26% vs HV 20%, 3.0 ATR OTM, put writing
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  CTC at  Spot SL  POP  Prem/lot  Risk/lot
+  ASTRAL 25JAN 1200 CE         10    7.85   18.00    3.90   1149.1  85%     3,336     4,314
+    bear 8/10, above call wall 1200, wall still growing, fresh writing at strike, IV 30% vs HV 20%, 3.2 ATR OTM, call writing
+  ASHOKLEY 25JAN 145 CE         9    1.66    3.36    0.83    139.5  80%     8,300     8,500
+    bear 5/10, above call wall 140, wall still growing, fresh writing at strike, IV 38% vs HV 23%, 2.9 ATR OTM, call writing
+  LTM 25JAN 4500 CE             9   35.35   74.60   17.70   4274.9  84%     5,302     5,887
+    bear 5/10, above call wall 4200, wall still growing, fresh writing at strike, IV 35% vs HV 28%, 3.5 ATR OTM, call writing
+  JUBLFOOD 25JAN 440 CE         9    3.65    8.15    1.80    422.3  83%     4,562     5,625
+    bear 5/10, above call wall 420, wall still growing, fresh writing at strike, IV 33% vs HV 26%, 3.0 ATR OTM, call writing
+  JSWENERGY 25JAN 520 CE        9    4.20   10.05    2.10    507.7  81%     4,515     6,289
+    bear 5/10, above call wall 500, wall still growing, fresh writing at strike, IV 28% vs HV 22%, 2.4 ATR OTM, call writing
+  AMBER 25JAN 6700 CE           9   41.35  110.75   20.70   6406.9  86%     4,135     6,940
+    bear 5/10, above call wall 6500, wall still growing, fresh writing at strike, IV 33% vs HV 26%, 2.9 ATR OTM, call writing
+Sell = 31-Dec closing premium, so recheck at the open. SL is the premium if spot moves 1.5 ATR against you. No target: once the premium trades at CTC at (half), move the SL to your sell price from the next session, not intraday. POP is the model chance of expiring worthless. Check margin before selling.
+Left out, results before expiry: ANANDRATHI PE (07 Jan), INFY CE (13 Jan), ANGELONE PE (14 Jan), ULTRACEMCO CE (18 Jan), ADANIENSOL CE (19 Jan), ASIANPAINT CE (19 Jan), ADANIPOWER CE (20 Jan), MANKIND PE (21 Jan), MPHASIS CE (21 Jan), CIPLA PE (22 Jan), INDUSINDBK PE (23 Jan), KOTAKBANK PE (23 Jan)
+Mechanical screen, not advice. Check news and liquidity before trading.

@@ -1,0 +1,25 @@
+LIVE option sells (2026-12-31 scan) at 2027-01-01 09:41 IST
+Sell = last traded price. SL keeps the same multiple of the premium. No target: hold to expiry.
+Prem/Risk = premium per lot divided by risk per lot. Bull/Bear = scanner scores out of 10 (n/a: the Nifty index is not scored).
+
+ Nifty weekly:
+  none today
+ Stock puts, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ETERNAL 25JAN 380 PE         10    2.55    5.70     6,184     7,639       0.81        7/1
+  ABB 25JAN 7000 PE            10   50.00  126.90     6,250     9,612       0.65        7/0
+  SONACOMS 25JAN 950 PE         9    8.70   20.70    10,658    14,700       0.72        6/1
+  FORCEMOT 25JAN 24000 PE       9  165.00  386.95     4,950     6,658       0.74        5/1
+  INDHOTEL 25JAN 870 PE         9    5.80   17.10     5,800    11,300       0.51        6/1
+  AUROPHARMA 25JAN 1800 PE      9   11.60   30.30     6,380    10,285       0.62        6/2
+ Stock calls, monthly:
+  Contract                     Sc    Sell      SL  Prem/lot  Risk/lot  Prem/Risk  Bull/Bear
+  ASTRAL 25JAN 1200 CE         10    6.15   14.10     2,614     3,379       0.77        1/8
+    premium per lot below 3,000
+  ASHOKLEY 25JAN 145 CE         9    1.44    2.91     7,200     7,350       0.98        1/5
+  LTM 25JAN 4500 CE             9   29.70   62.70     4,455     4,950       0.90        1/5
+  JUBLFOOD 25JAN 440 CE         9    3.05    6.80     3,812     4,688       0.81        2/5
+  JSWENERGY 25JAN 520 CE        9    3.45    8.25     3,709     5,160       0.72        0/5
+  AMBER 25JAN 6700 CE           9   34.00   91.05     3,400     5,705       0.60        2/5
+
+Mechanical screen, not advice. Check margin, results dates and news before selling.
